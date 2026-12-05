@@ -2,7 +2,10 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/domain/result/result.dart';
+import '../../../financing/presentation/providers/financing_providers.dart';
 import '../../../profiles/domain/entities/customer_profile.dart';
+import '../../../profiles/presentation/providers/profile_providers.dart';
+import '../../../scoring/presentation/providers/scoring_providers.dart';
 import '../../domain/entities/auth_session.dart';
 import '../providers/iam_providers.dart';
 
@@ -110,6 +113,13 @@ class AuthController extends Notifier<AuthState> {
     state = const AuthState();
   }
 
+  void _resetUserScopedState() {
+    ref.invalidate(profileControllerProvider);
+    ref.invalidate(scoringControllerProvider);
+    ref.invalidate(applicationsControllerProvider);
+    ref.invalidate(simulatorControllerProvider);
+  }
+
   Future<bool> signIn({
     required String email,
     required String password,
@@ -129,6 +139,7 @@ class AuthController extends Notifier<AuthState> {
 
     switch (result) {
       case Success<AuthSession>(:final value):
+        _resetUserScopedState();
         state = state.copyWith(
           status: AuthStatus.authenticated,
           session: value,
@@ -253,6 +264,7 @@ class AuthController extends Notifier<AuthState> {
 
     switch (result) {
       case Success<AuthSession>(:final value):
+        _resetUserScopedState();
         state = state.copyWith(
           status: AuthStatus.authenticated,
           session: value,
@@ -304,6 +316,7 @@ class AuthController extends Notifier<AuthState> {
 
   Future<void> signOut() async {
     await ref.read(signOutUseCaseProvider)();
+    _resetUserScopedState();
     state = const AuthState();
   }
 }

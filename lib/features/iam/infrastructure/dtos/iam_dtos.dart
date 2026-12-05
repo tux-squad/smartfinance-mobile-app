@@ -17,23 +17,31 @@ class AuthenticatedUserDto {
   final List<String> roles;
 
   factory AuthenticatedUserDto.fromJson(Map<String, dynamic> json) {
-    return switch (json) {
-      {
-        'id': int id,
-        'username': String username,
-        'token': String token,
-        'refreshToken': String refreshToken,
-        'roles': List<dynamic> roles,
-      } =>
-        AuthenticatedUserDto(
-          id: id,
-          username: username,
-          token: token,
-          refreshToken: refreshToken,
-          roles: roles.whereType<String>().toList(),
-        ),
-      _ => throw const FormatException('Invalid AuthenticatedUserResource JSON'),
+    final rawId = json['id'];
+    final id = switch (rawId) {
+      int v => v,
+      num v => v.toInt(),
+      String v => int.tryParse(v),
+      _ => null,
     };
+    final username = json['username'];
+    final token = json['token'] ?? json['accessToken'];
+    if (id == null || username is! String || token is! String) {
+      throw const FormatException('Invalid AuthenticatedUserResource JSON');
+    }
+
+    final rawRoles = json['roles'];
+    final parsedRoles = rawRoles is List
+        ? rawRoles.whereType<String>().toList()
+        : <String>[];
+
+    return AuthenticatedUserDto(
+      id: id,
+      username: username,
+      token: token,
+      refreshToken: json['refreshToken'] as String? ?? '',
+      roles: parsedRoles.isNotEmpty ? parsedRoles : const ['ROLE_USER'],
+    );
   }
 
   AuthSession toDomain() => AuthSession(
@@ -169,16 +177,14 @@ class EmailVerificationResultDto {
         'email': String email,
         'status': String status,
         'verificationToken': String verificationToken,
-        'onboardingToken': String onboardingToken,
-        'message': String message,
       } =>
         EmailVerificationResultDto(
           verified: verified,
           email: email,
           status: status,
           verificationToken: verificationToken,
-          onboardingToken: onboardingToken,
-          message: message,
+          onboardingToken: json['onboardingToken'] as String? ?? '',
+          message: json['message'] as String? ?? 'Email verified.',
           verifiedAt: json['verifiedAt'] as String?,
         ),
       _ => throw const FormatException(
