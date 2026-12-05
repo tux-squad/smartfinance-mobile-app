@@ -74,11 +74,11 @@ class SfFloatingNavBar extends StatelessWidget {
                       width: slotWidth,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: AppColors.brandPrimary,
+                          color: AppColors.primary700,
                           borderRadius: BorderRadius.circular(22),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.brandPrimary.withAlpha(80),
+                              color: AppColors.primary600.withAlpha(80),
                               blurRadius: 10,
                               offset: const Offset(0, 3),
                             ),
