@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../controllers/auth_controller.dart';
@@ -86,7 +87,12 @@ class _RegisterOnboardingPageState
               monthlyIncomeCurrency: _currency,
               employmentStatus: _employmentStatus,
             );
-    if (!ok && mounted) setState(() => _shakeCounter++);
+    if (!mounted) return;
+    if (ok) {
+      context.go('/catalog');
+    } else {
+      setState(() => _shakeCounter++);
+    }
   }
 
   @override
