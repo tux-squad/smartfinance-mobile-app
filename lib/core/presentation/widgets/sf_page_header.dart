@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
 
-/// Clean minimalist light header shared across buyer screens.
+/// Unified dark-navy SmartFinance Drive curved gradient header.
 class SfPageHeader extends StatelessWidget {
   const SfPageHeader({
     required this.title,
@@ -26,15 +26,19 @@ class SfPageHeader extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
-        color: AppColors.surface0,
-        border: Border(
-          bottom: BorderSide(color: AppColors.surface200, width: 1),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.brandNavy, AppColors.primary800],
+        ),
+        borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(24),
         ),
       ),
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
           child: Row(
             children: [
               if (showBackButton) ...[
@@ -47,8 +51,8 @@ class SfPageHeader extends StatelessWidget {
                   ),
                   icon: const Icon(
                     Icons.arrow_back_ios_new_rounded,
-                    color: AppColors.brandNavy,
-                    size: 19,
+                    color: AppColors.surface0,
+                    size: 20,
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -63,10 +67,10 @@ class SfPageHeader extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 21,
+                        fontSize: 20,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.brandNavy,
-                        letterSpacing: -0.4,
+                        color: AppColors.surface0,
+                        letterSpacing: -0.3,
                       ),
                     ),
                     if (subtitle != null && subtitle!.isNotEmpty) ...[
@@ -77,7 +81,7 @@ class SfPageHeader extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 12.5,
-                          color: Color(0xFF64748B),
+                          color: AppColors.primary200,
                         ),
                       ),
                     ],
