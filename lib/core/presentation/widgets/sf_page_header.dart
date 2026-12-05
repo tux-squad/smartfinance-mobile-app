@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
 
-/// Unified dark-navy SmartFinance Drive gradient header shared across buyer screens.
+/// Clean minimalist light header shared across buyer screens.
 class SfPageHeader extends StatelessWidget {
   const SfPageHeader({
     required this.title,
@@ -26,19 +26,15 @@ class SfPageHeader extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.brandNavy, AppColors.brandPrimary],
-        ),
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(24),
+        color: AppColors.surface0,
+        border: Border(
+          bottom: BorderSide(color: AppColors.surface200, width: 1),
         ),
       ),
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
           child: Row(
             children: [
               if (showBackButton) ...[
@@ -51,8 +47,8 @@ class SfPageHeader extends StatelessWidget {
                   ),
                   icon: const Icon(
                     Icons.arrow_back_ios_new_rounded,
-                    color: AppColors.surface0,
-                    size: 20,
+                    color: AppColors.brandNavy,
+                    size: 19,
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -62,43 +58,15 @@ class SfPageHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (badgeLabel != null && badgeLabel!.isNotEmpty) ...[
-                      Container(
-                        margin: const EdgeInsets.only(bottom: 6),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withAlpha(22),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: Colors.white.withAlpha(45),
-                          ),
-                        ),
-                        child: Text(
-                          badgeLabel!,
-                          style: const TextStyle(
-                            color: AppColors.surface0,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.6,
-                          ),
-                        ),
-                      ),
-                    ],
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        style: const TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.surface0,
-                          letterSpacing: -0.3,
-                        ),
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.brandNavy,
+                        letterSpacing: -0.4,
                       ),
                     ),
                     if (subtitle != null && subtitle!.isNotEmpty) ...[
@@ -109,7 +77,7 @@ class SfPageHeader extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 12.5,
-                          color: Colors.white70,
+                          color: Color(0xFF64748B),
                         ),
                       ),
                     ],

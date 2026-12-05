@@ -189,17 +189,16 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
         child: Column(
           children: [
             SfPageHeader(
-              badgeLabel: 'BUYER PORTAL',
               title: 'Vehicle Catalog',
-              subtitle: 'Explore verified vehicles & compare financing',
+              subtitle: 'Verified inventory & financing options',
               actions: [
                 if (state.comparisonIds.length >= 2)
                   FilledButton.tonalIcon(
                     key: const ValueKey('open_compare_button'),
                     onPressed: () => context.push('/catalog/compare'),
                     style: FilledButton.styleFrom(
-                      backgroundColor: Colors.white.withAlpha(32),
-                      foregroundColor: AppColors.surface0,
+                      backgroundColor: AppColors.primary50,
+                      foregroundColor: AppColors.brandPrimary,
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       minimumSize: const Size(0, 36),
                     ),
@@ -333,7 +332,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 104),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       itemCount: state.vehicles.length + (state.hasMore ? 1 : 0),
       itemBuilder: (context, index) {
         if (index == state.vehicles.length) {
@@ -359,6 +358,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
           isSelectedForComparison: isSelected,
           onTap: () => context.push('/catalog/${vehicle.id}'),
           onToggleCompare: () => _toggleCompare(vehicle.id),
+          onSimulate: () => context.go('/simulator'),
         );
       },
     );
@@ -412,12 +412,25 @@ class _MinimalistVehicleCard extends StatelessWidget {
     required this.isSelectedForComparison,
     required this.onTap,
     required this.onToggleCompare,
+    required this.onSimulate,
   });
 
   final Vehicle vehicle;
   final bool isSelectedForComparison;
   final VoidCallback onTap;
   final VoidCallback onToggleCompare;
+  final VoidCallback onSimulate;
+
+  int _estimateMonthlyInstallment() {
+    final financed = vehicle.priceAmount * 0.8;
+    const monthlyRate = 0.095 / 12;
+    const months = 48;
+    var factor = 1.0;
+    for (var i = 0; i < months; i++) {
+      factor *= 1 + monthlyRate;
+    }
+    return (financed * (monthlyRate * factor) / (factor - 1)).round();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -427,23 +440,23 @@ class _MinimalistVehicleCard extends StatelessWidget {
       symbol: '${vehicle.currency} ',
       decimalDigits: 0,
     ).format(vehicle.priceAmount);
+    final monthlyEstimate = NumberFormat.decimalPattern().format(
+      _estimateMonthlyInstallment(),
+    );
+    final symbol = vehicle.currency == 'PEN' ? 'S/' : r'$';
 
     final primaryImage = vehicle.images.isNotEmpty
         ? vehicle.images.first
         : vehicle.imagePath;
 
-    final metaParts = <String>[
-      vehicle.manufactureYear.toString(),
-      if (vehicle.mileage != null) '${vehicle.mileage} km' else '0 km',
-      if (vehicle.transmission != null) vehicle.transmission!,
-    ];
+    final isNew = vehicle.condition == VehicleCondition.newVehicle;
 
     return SfTactileCard(
       onTap: onTap,
       child: Card(
-        margin: const EdgeInsets.only(bottom: 14),
+        margin: const EdgeInsets.only(bottom: 16),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           side: const BorderSide(color: AppColors.surface200),
         ),
         clipBehavior: Clip.antiAlias,
@@ -455,9 +468,9 @@ class _MinimalistVehicleCard extends StatelessWidget {
                 Hero(
                   tag: 'vehicle_image_${vehicle.id}',
                   child: Container(
-                    height: 152,
+                    height: 184,
                     width: double.infinity,
-                    color: AppColors.primary50,
+                    color: AppColors.surface100,
                     child:
                         primaryImage != null && primaryImage.startsWith('http')
                             ? Image.network(
@@ -467,77 +480,136 @@ class _MinimalistVehicleCard extends StatelessWidget {
                                     const Center(
                                   child: Icon(
                                     Icons.directions_car_filled_rounded,
-                                    size: 52,
-                                    color: AppColors.primary300,
+                                    size: 54,
+                                    color: AppColors.surface200,
                                   ),
                                 ),
                               )
                             : const Center(
                                 child: Icon(
                                   Icons.directions_car_filled_rounded,
-                                  size: 52,
-                                  color: AppColors.primary300,
+                                  size: 54,
+                                  color: AppColors.surface200,
                                 ),
                               ),
                   ),
                 ),
-                Positioned(
-                  left: 12,
-                  top: 12,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 4,
-                    ),
+                Positioned.fill(
+                  child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: AppColors.brandNavy.withAlpha(200),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      vehicle.condition.apiValue,
-                      style: const TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.surface0,
-                        letterSpacing: 0.4,
+                      gradient: LinearGradient(
+                        begin: Alignment.bottomCenter,
+                        end: Alignment.topCenter,
+                        colors: [
+                          AppColors.surface950.withAlpha(210),
+                          Colors.transparent,
+                          Colors.black.withAlpha(45),
+                        ],
+                        stops: const [0.0, 0.55, 1.0],
                       ),
                     ),
                   ),
                 ),
-                if (vehicle.inspectionVerified)
-                  Positioned(
-                    right: 12,
-                    top: 12,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface0.withAlpha(235),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                Positioned(
+                  left: 12,
+                  right: 12,
+                  top: 12,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
                         children: [
-                          Icon(
-                            Icons.verified_rounded,
-                            size: 13,
-                            color: colors.success,
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isNew ? colors.success : colors.warning,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              vehicle.condition.apiValue,
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.surface0,
+                              ),
+                            ),
                           ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Verified',
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
-                              color: colors.success,
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withAlpha(140),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              '${vehicle.manufactureYear}',
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.surface0,
+                              ),
                             ),
                           ),
                         ],
                       ),
-                    ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.brandNavy.withAlpha(220),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: Colors.white.withAlpha(40),
+                          ),
+                        ),
+                        child: Text(
+                          '~$symbol$monthlyEstimate/mo',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary200,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
+                ),
+                Positioned(
+                  left: 14,
+                  right: 14,
+                  bottom: 12,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      const Text(
+                        'CASH PRICE',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white70,
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                      Text(
+                        priceFormatted,
+                        style: const TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.surface0,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
             Padding(
@@ -545,80 +617,93 @@ class _MinimalistVehicleCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text(
+                    '${vehicle.brand} ${vehicle.model}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.brandNavy,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
                     children: [
-                      Expanded(
-                        child: Text(
-                          '${vehicle.brand} ${vehicle.model}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.brandNavy,
-                          ),
-                        ),
+                      Icon(
+                        vehicle.inspectionVerified
+                            ? Icons.check_circle_rounded
+                            : Icons.directions_car_outlined,
+                        size: 14,
+                        color: vehicle.inspectionVerified
+                            ? colors.success
+                            : AppColors.surface700,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 5),
                       Text(
-                        priceFormatted,
+                        vehicle.inspectionVerified
+                            ? 'Verified · ${vehicle.mileage ?? 0} km'
+                            : '${vehicle.mileage ?? 0} km · ${vehicle.transmission ?? 'Automatic'}',
                         style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.brandPrimary,
+                          fontSize: 12.5,
+                          color: Color(0xFF64748B),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 12),
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
-                          metaParts.join(' · '),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            color: AppColors.surface700,
+                        child: OutlinedButton.icon(
+                          key: ValueKey('compare_toggle_${vehicle.id}'),
+                          onPressed: onToggleCompare,
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 40),
+                            foregroundColor: isSelectedForComparison
+                                ? colors.success
+                                : AppColors.brandNavy,
+                            side: BorderSide(
+                              color: isSelectedForComparison
+                                  ? colors.success
+                                  : AppColors.surface200,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          icon: Icon(
+                            isSelectedForComparison
+                                ? Icons.check_rounded
+                                : Icons.compare_arrows_rounded,
+                            size: 16,
+                          ),
+                          label: Text(
+                            isSelectedForComparison ? 'Added' : 'Compare',
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
-                      GestureDetector(
-                        key: ValueKey('compare_toggle_${vehicle.id}'),
-                        onTap: onToggleCompare,
-                        behavior: HitTestBehavior.opaque,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 2,
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: onSimulate,
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, 40),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                isSelectedForComparison
-                                    ? Icons.check_circle_rounded
-                                    : Icons.add_circle_outline_rounded,
-                                size: 16,
-                                color: isSelectedForComparison
-                                    ? colors.success
-                                    : AppColors.brandPrimary,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                isSelectedForComparison ? 'Added' : 'Compare',
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: isSelectedForComparison
-                                      ? colors.success
-                                      : AppColors.brandPrimary,
-                                ),
-                              ),
-                            ],
+                          icon: const Icon(Icons.calculate_outlined, size: 16),
+                          label: const Text(
+                            'Simulate',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
