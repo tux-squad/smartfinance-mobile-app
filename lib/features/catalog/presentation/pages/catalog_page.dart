@@ -54,6 +54,8 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
 
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
       backgroundColor: AppColors.surface0,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
