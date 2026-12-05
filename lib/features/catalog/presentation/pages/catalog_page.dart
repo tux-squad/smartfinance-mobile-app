@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/presentation/widgets/sf_page_header.dart';
+import '../../../../core/presentation/widgets/sf_tactile_card.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/vehicle.dart';
 import '../../domain/value_objects/catalog_value_objects.dart';
@@ -53,30 +55,31 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
         SmartFinanceColors.light;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Vehicle Catalog'),
-        actions: [
-          if (state.comparisonIds.length >= 2)
-            Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: FilledButton.tonalIcon(
-                key: const ValueKey('open_compare_button'),
-                onPressed: () => context.push('/catalog/compare'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.brandPrimary,
-                  foregroundColor: AppColors.surface0,
-                ),
-                icon: const Icon(Icons.compare_arrows_rounded, size: 18),
-                label: Text('Compare (${state.comparisonIds.length})'),
-              ),
-            ),
-        ],
-      ),
       body: RefreshIndicator(
         onRefresh: () =>
             ref.read(catalogControllerProvider.notifier).loadInitial(),
         child: Column(
           children: [
+            SfPageHeader(
+              badgeLabel: 'BUYER PORTAL',
+              title: 'Vehicle Catalog',
+              subtitle: 'Explore verified vehicles and compare financing options',
+              actions: [
+                if (state.comparisonIds.length >= 2)
+                  FilledButton.tonalIcon(
+                    key: const ValueKey('open_compare_button'),
+                    onPressed: () => context.push('/catalog/compare'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.white.withAlpha(32),
+                      foregroundColor: AppColors.surface0,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      minimumSize: const Size(0, 36),
+                    ),
+                    icon: const Icon(Icons.compare_arrows_rounded, size: 17),
+                    label: Text('Compare (${state.comparisonIds.length})'),
+                  ),
+              ],
+            ),
             _CatalogFiltersBar(
               searchController: _searchController,
               state: state,
@@ -148,7 +151,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 104),
       itemCount: state.vehicles.length + (state.hasMore ? 1 : 0),
       itemBuilder: (context, index) {
         if (index == state.vehicles.length) {
@@ -330,11 +333,11 @@ class _VehicleCard extends StatelessWidget {
         ? vehicle.images.first
         : vehicle.imagePath;
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 14),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
+    return SfTactileCard(
+      onTap: onTap,
+      child: Card(
+        margin: const EdgeInsets.only(bottom: 14),
+        clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
