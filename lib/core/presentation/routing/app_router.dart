@@ -10,6 +10,7 @@ import '../../../features/iam/presentation/pages/forgot_password_page.dart';
 import '../../../features/iam/presentation/pages/register_onboarding_page.dart';
 import '../../../features/iam/presentation/pages/sign_in_page.dart';
 import '../../../features/iam/presentation/providers/iam_providers.dart';
+import '../../../features/scoring/presentation/pages/scoring_page.dart';
 import '../widgets/buyer_shell_page.dart';
 import '../widgets/sf_page_header.dart';
 
@@ -88,12 +89,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/scoring',
-                builder: (context, state) => const _PlaceholderSection(
-                  title: 'Credit Scoring',
-                  subtitle:
-                      'Check your pre-evaluation score (300 - 850) and DTI.',
-                  icon: Icons.speed_outlined,
-                ),
+                builder: (context, state) => const ScoringPage(),
               ),
             ],
           ),
