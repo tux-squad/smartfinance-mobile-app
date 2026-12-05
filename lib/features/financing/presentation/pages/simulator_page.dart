@@ -123,6 +123,44 @@ class _SimulatorPageState extends ConsumerState<SimulatorPage> {
                                     simulation: state.activeSimulation!,
                                     colors: colors,
                                   ),
+                                  const SizedBox(height: 14),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.surface0,
+                                      borderRadius: BorderRadius.circular(18),
+                                      border: Border.all(
+                                        color: AppColors.surface200,
+                                      ),
+                                    ),
+                                    child: SwitchListTile.adaptive(
+                                      contentPadding: EdgeInsets.zero,
+                                      value: state.contactConsent,
+                                      activeTrackColor: AppColors.brandPrimary,
+                                      title: const Text(
+                                        'Allow dealership contact',
+                                        style: TextStyle(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.brandNavy,
+                                        ),
+                                      ),
+                                      subtitle: const Text(
+                                        'Share this simulation with the dealer to receive an offer',
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          color: AppColors.surface700,
+                                        ),
+                                      ),
+                                      onChanged: state.isUpdatingConsent
+                                          ? null
+                                          : (val) => controller
+                                              .toggleContactConsent(val),
+                                    ),
+                                  ),
                                   if (state.isLoadingOffers ||
                                       state.multiBankOffers.isNotEmpty) ...[
                                     const SizedBox(height: 14),

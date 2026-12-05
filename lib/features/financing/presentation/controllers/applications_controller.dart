@@ -232,6 +232,7 @@ class ApplicationsController extends Notifier<ApplicationsState> {
     required String dealershipId,
     required DateTime scheduledDateTime,
     String? notes,
+    bool reminderConsent = true,
   }) async {
     state = state.copyWith(
       isSubmitting: true,
@@ -245,6 +246,7 @@ class ApplicationsController extends Notifier<ApplicationsState> {
             dealershipId: dealershipId,
             scheduledDateTime: scheduledDateTime,
             notes: notes?.trim().isEmpty == true ? null : notes?.trim(),
+            reminderConsent: reminderConsent,
           ),
         );
 
