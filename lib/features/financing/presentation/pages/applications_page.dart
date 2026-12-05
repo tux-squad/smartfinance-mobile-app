@@ -537,77 +537,111 @@ class _ApplicationsPageState extends ConsumerState<ApplicationsPage>
                               );
                         },
                       ),
-                      const SizedBox(height: 12),
-                      OutlinedButton.icon(
-                        onPressed: () async {
-                          final picked = await showDatePicker(
-                            context: ctx,
-                            initialDate: selectedDate,
-                            firstDate: DateTime.now(),
-                            lastDate:
-                                DateTime.now().add(const Duration(days: 60)),
-                            builder: (pickerCtx, child) {
-                              return Theme(
-                                data: Theme.of(pickerCtx).copyWith(
-                                  colorScheme: Theme.of(pickerCtx)
-                                      .colorScheme
-                                      .copyWith(
-                                        primary: AppColors.brandPrimary,
-                                        onPrimary: AppColors.surface0,
-                                        surface: AppColors.surface0,
-                                        onSurface: AppColors.brandNavy,
-                                      ),
-                                ),
-                                child: child!,
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Text(
+                            DateFormat('MMMM yyyy').format(selectedDate),
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.brandNavy,
+                            ),
+                          ),
+                          const Spacer(),
+                          TextButton.icon(
+                            onPressed: () async {
+                              final picked = await showDatePicker(
+                                context: ctx,
+                                initialDate: selectedDate,
+                                firstDate: DateTime.now(),
+                                lastDate: DateTime.now()
+                                    .add(const Duration(days: 60)),
+                                builder: (pickerCtx, child) {
+                                  return Theme(
+                                    data: Theme.of(pickerCtx).copyWith(
+                                      colorScheme: Theme.of(pickerCtx)
+                                          .colorScheme
+                                          .copyWith(
+                                            primary: AppColors.brandPrimary,
+                                            onPrimary: AppColors.surface0,
+                                            surface: AppColors.surface0,
+                                            onSurface: AppColors.brandNavy,
+                                          ),
+                                    ),
+                                    child: child!,
+                                  );
+                                },
                               );
+                              if (picked != null) {
+                                setModalState(() {
+                                  selectedDate = picked;
+                                  selectedSlot = null;
+                                });
+                                await ref
+                                    .read(
+                                      applicationsControllerProvider.notifier,
+                                    )
+                                    .loadSuggestedSlots(
+                                      dealershipId: selectedDealershipId,
+                                      date: picked,
+                                    );
+                              }
                             },
-                          );
-                          if (picked != null) {
-                            setModalState(() {
-                              selectedDate = picked;
-                              selectedSlot = null;
-                            });
-                            await ref
-                                .read(applicationsControllerProvider.notifier)
-                                .loadSuggestedSlots(
-                                  dealershipId: selectedDealershipId,
-                                  date: picked,
-                                );
-                          }
-                        },
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(48),
-                          foregroundColor: AppColors.brandNavy,
-                          backgroundColor: AppColors.surface50,
-                          side: const BorderSide(color: AppColors.surface200),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppColors.brandPrimary,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                            ),
+                            icon: const Icon(
+                              Icons.calendar_month_rounded,
+                              size: 16,
+                            ),
+                            label: const Text(
+                              'Calendar',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ),
-                        ),
-                        icon: const Icon(
-                          Icons.calendar_today_rounded,
-                          size: 16,
-                          color: AppColors.brandPrimary,
-                        ),
-                        label: Text(
-                          'Date: ${DateFormat('EEE, MMM d, yyyy').format(selectedDate)}',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.brandNavy,
-                          ),
-                        ),
+                        ],
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 6),
+                      _HorizontalDateStrip(
+                        selectedDate: selectedDate,
+                        onSelectDate: (picked) async {
+                          setModalState(() {
+                            selectedDate = picked;
+                            selectedSlot = null;
+                          });
+                          await ref
+                              .read(applicationsControllerProvider.notifier)
+                              .loadSuggestedSlots(
+                                dealershipId: selectedDealershipId,
+                                date: picked,
+                              );
+                        },
+                      ),
+                      const SizedBox(height: 14),
                       if (appState.isLoadingSlots)
                         const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 12),
+                          padding: EdgeInsets.symmetric(vertical: 18),
                           child: Center(child: CircularProgressIndicator()),
                         )
                       else if (slots.isEmpty)
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 8),
-                          child: Text(
-                            'No suggested slots available for this date.',
+                        Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: AppColors.surface50,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppColors.surface200),
+                          ),
+                          child: const Text(
+                            'No suggested slots available for this date. Try another day.',
+                            textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 12.5,
                               color: AppColors.surface700,
@@ -615,45 +649,11 @@ class _ApplicationsPageState extends ConsumerState<ApplicationsPage>
                           ),
                         )
                       else
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: slots.map((slot) {
-                            final isSelected = selectedSlot == slot;
-                            return GestureDetector(
-                              onTap: () =>
-                                  setModalState(() => selectedSlot = slot),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 180),
-                                curve: Curves.easeOutCubic,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 9,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? AppColors.brandPrimary
-                                      : AppColors.surface50,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: isSelected
-                                        ? AppColors.brandPrimary
-                                        : AppColors.surface200,
-                                  ),
-                                ),
-                                child: Text(
-                                  DateFormat('HH:mm').format(slot),
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: isSelected
-                                        ? AppColors.surface0
-                                        : AppColors.brandNavy,
-                                  ),
-                                ),
-                              ),
-                            );
-                          }).toList(growable: false),
+                        _CategorizedTimeGrid(
+                          slots: slots,
+                          selectedSlot: selectedSlot,
+                          onSelectSlot: (slot) =>
+                              setModalState(() => selectedSlot = slot),
                         ),
                       const SizedBox(height: 12),
                       TextField(
@@ -1219,6 +1219,235 @@ class _EmptyStateCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _HorizontalDateStrip extends StatelessWidget {
+  const _HorizontalDateStrip({
+    required this.selectedDate,
+    required this.onSelectDate,
+  });
+
+  final DateTime selectedDate;
+  final ValueChanged<DateTime> onSelectDate;
+
+  @override
+  Widget build(BuildContext context) {
+    final today = DateTime.now();
+    final base = DateTime(today.year, today.month, today.day);
+    final days = List.generate(7, (i) => base.add(Duration(days: i)));
+
+    return SizedBox(
+      height: 68,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: days.length,
+        separatorBuilder: (context, index) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final day = days[index];
+          final isSelected = day.year == selectedDate.year &&
+              day.month == selectedDate.month &&
+              day.day == selectedDate.day;
+          return GestureDetector(
+            onTap: () => onSelectDate(day),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              width: 54,
+              decoration: BoxDecoration(
+                color: isSelected ? AppColors.brandPrimary : AppColors.surface50,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: isSelected
+                      ? AppColors.brandPrimary
+                      : AppColors.surface200,
+                ),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    DateFormat('EEE').format(day).toUpperCase(),
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      color: isSelected
+                          ? AppColors.primary200
+                          : AppColors.surface700,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    '${day.day}',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: isSelected
+                          ? AppColors.surface0
+                          : AppColors.brandNavy,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _CategorizedTimeGrid extends StatelessWidget {
+  const _CategorizedTimeGrid({
+    required this.slots,
+    required this.selectedSlot,
+    required this.onSelectSlot,
+  });
+
+  final List<DateTime> slots;
+  final DateTime? selectedSlot;
+  final ValueChanged<DateTime> onSelectSlot;
+
+  @override
+  Widget build(BuildContext context) {
+    final morning = slots.where((s) => s.hour < 12).toList(growable: false);
+    final afternoon = slots
+        .where((s) => s.hour >= 12 && s.hour < 18)
+        .toList(growable: false);
+    final evening = slots.where((s) => s.hour >= 18).toList(growable: false);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Select Time (1-hour slots)',
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: AppColors.surface700,
+          ),
+        ),
+        if (morning.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          _TimePeriodSection(
+            title: 'MORNING',
+            icon: Icons.wb_sunny_outlined,
+            slots: morning,
+            selectedSlot: selectedSlot,
+            onSelectSlot: onSelectSlot,
+          ),
+        ],
+        if (afternoon.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _TimePeriodSection(
+            title: 'AFTERNOON',
+            icon: Icons.wb_twilight_rounded,
+            slots: afternoon,
+            selectedSlot: selectedSlot,
+            onSelectSlot: onSelectSlot,
+          ),
+        ],
+        if (evening.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _TimePeriodSection(
+            title: 'EVENING',
+            icon: Icons.nights_stay_outlined,
+            slots: evening,
+            selectedSlot: selectedSlot,
+            onSelectSlot: onSelectSlot,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _TimePeriodSection extends StatelessWidget {
+  const _TimePeriodSection({
+    required this.title,
+    required this.icon,
+    required this.slots,
+    required this.selectedSlot,
+    required this.onSelectSlot,
+  });
+
+  final String title;
+  final IconData icon;
+  final List<DateTime> slots;
+  final DateTime? selectedSlot;
+  final ValueChanged<DateTime> onSelectSlot;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 14, color: AppColors.surface700),
+            const SizedBox(width: 5),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.6,
+                color: AppColors.surface700,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: slots.length,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3,
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            mainAxisExtent: 44,
+          ),
+          itemBuilder: (context, index) {
+            final slot = slots[index];
+            final isSelected = selectedSlot == slot;
+            return GestureDetector(
+              onTap: () => onSelectSlot(slot),
+              child: AnimatedScale(
+                scale: isSelected ? 1.02 : 1.0,
+                duration: const Duration(milliseconds: 160),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? AppColors.brandPrimary
+                        : AppColors.surface50,
+                    borderRadius: BorderRadius.circular(11),
+                    border: Border.all(
+                      color: isSelected
+                          ? AppColors.brandPrimary
+                          : AppColors.surface200,
+                    ),
+                  ),
+                  child: Text(
+                    DateFormat('HH:mm').format(slot),
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: isSelected
+                          ? AppColors.surface0
+                          : AppColors.brandNavy,
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
     );
   }
 }
