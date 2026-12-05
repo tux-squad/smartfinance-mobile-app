@@ -1,10 +1,13 @@
 import 'package:constellation_particles/constellation_particles.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/app_strings.dart';
+import '../../../../core/presentation/providers/core_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 
 /// Shared constellation-navy gradient + white rounded bottom sheet scaffold.
-class AuthScaffold extends StatelessWidget {
+class AuthScaffold extends ConsumerWidget {
   const AuthScaffold({
     required this.title,
     required this.subtitle,
@@ -21,7 +24,8 @@ class AuthScaffold extends StatelessWidget {
   final bool showLogo;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(localeProvider);
     final screenHeight = MediaQuery.sizeOf(context).height;
     final disableAnimations = MediaQuery.disableAnimationsOf(context) ||
         WidgetsBinding.instance.runtimeType
@@ -38,9 +42,9 @@ class AuthScaffold extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    AppColors.primary950,
                     AppColors.brandNavy,
                     AppColors.primary800,
+                    AppColors.primary700,
                   ],
                 ),
               ),
@@ -49,7 +53,7 @@ class AuthScaffold extends StatelessWidget {
                   : RepaintBoundary(
                       child: ConstellationParticles(
                         particleCount: 40,
-                        color: AppColors.sky.withValues(alpha: 0.55),
+                        color: AppColors.primary300.withValues(alpha: 0.55),
                         speed: 0.5,
                         connectionDistance: 105.0,
                         touchReactive: true,
@@ -66,7 +70,7 @@ class AuthScaffold extends StatelessWidget {
                 height: 190,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.sky.withValues(alpha: 0.1),
+                  color: AppColors.brandAccent.withValues(alpha: 0.12),
                 ),
               ),
             ),
@@ -84,25 +88,30 @@ class AuthScaffold extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      if (showBackButton)
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: IconButton(
-                            onPressed: () => Navigator.of(context).maybePop(),
-                            icon: const Icon(
-                              Icons.arrow_back_ios_new_rounded,
-                              color: AppColors.surface0,
-                              size: 20,
-                            ),
-                            style: IconButton.styleFrom(
-                              backgroundColor:
-                                  Colors.white.withValues(alpha: 0.12),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          if (showBackButton)
+                            IconButton(
+                              onPressed: () => Navigator.of(context).maybePop(),
+                              icon: const Icon(
+                                Icons.arrow_back_ios_new_rounded,
+                                color: AppColors.surface0,
+                                size: 20,
                               ),
-                            ),
-                          ),
-                        ),
+                              style: IconButton.styleFrom(
+                                backgroundColor:
+                                    Colors.white.withValues(alpha: 0.12),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            )
+                          else
+                            const SizedBox(width: 40),
+                          const _LanguageTogglePill(),
+                        ],
+                      ),
                       if (showLogo) ...[
                         SizedBox(height: screenHeight < 700 ? 8 : 14),
                         Hero(
@@ -170,7 +179,7 @@ class AuthScaffold extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          'Smart Vehicle Financing & Credit Scoring',
+                          AppStrings.t(locale, 'auth_tagline'),
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.72),
                             fontSize: 13.5,
@@ -489,6 +498,52 @@ class AuthFeedbackBanner extends StatelessWidget {
                 ],
               ),
             ),
+    );
+  }
+}
+
+class _LanguageTogglePill extends ConsumerWidget {
+  const _LanguageTogglePill();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentCode = ref.watch(localeProvider).languageCode;
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: ['es', 'en'].map((code) {
+          final selected = currentCode == code;
+          return GestureDetector(
+            key: ValueKey('lang_toggle_$code'),
+            onTap: () =>
+                ref.read(localeProvider.notifier).setLocale(code),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: selected ? AppColors.surface0 : Colors.transparent,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Text(
+                code.toUpperCase(),
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: selected
+                      ? AppColors.brandNavy
+                      : Colors.white.withValues(alpha: 0.8),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
     );
   }
 }

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/localization/app_strings.dart';
+import '../../../../core/presentation/providers/core_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../providers/iam_providers.dart';
 import '../widgets/auth_animated_widgets.dart';
@@ -63,11 +65,11 @@ class _SignInPageState extends ConsumerState<SignInPage>
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authControllerProvider);
+    final locale = ref.watch(localeProvider);
 
     return AuthScaffold(
-      title: 'Welcome back',
-      subtitle:
-          'Sign in to simulate loans, compare vehicles, and check your credit score.',
+      title: AppStrings.t(locale, 'welcome_back'),
+      subtitle: AppStrings.t(locale, 'signin_subtitle'),
       child: FadeTransition(
         opacity: _fadeAnimation,
         child: SlideTransition(
@@ -81,9 +83,9 @@ class _SignInPageState extends ConsumerState<SignInPage>
                   errorMessage: authState.errorMessage,
                   infoMessage: authState.infoMessage,
                 ),
-                const Text(
-                  'Email address',
-                  style: TextStyle(
+                Text(
+                  AppStrings.t(locale, 'email_label'),
+                  style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
                     color: AppColors.brandNavy,
@@ -97,14 +99,14 @@ class _SignInPageState extends ConsumerState<SignInPage>
                   textInputAction: TextInputAction.next,
                   autocorrect: false,
                   decoration: authInputDecoration(
-                    hintText: 'buyer@example.com',
+                    hintText: AppStrings.t(locale, 'email_hint'),
                     prefixIcon: Icons.email_outlined,
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Password',
-                  style: TextStyle(
+                Text(
+                  AppStrings.t(locale, 'password_label'),
+                  style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
                     color: AppColors.brandNavy,
@@ -118,7 +120,7 @@ class _SignInPageState extends ConsumerState<SignInPage>
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) => _submit(),
                   decoration: authInputDecoration(
-                    hintText: 'Enter your password',
+                    hintText: AppStrings.t(locale, 'password_hint'),
                     prefixIcon: Icons.lock_outline_rounded,
                     suffixIcon: IconButton(
                       onPressed: () =>
@@ -151,9 +153,9 @@ class _SignInPageState extends ConsumerState<SignInPage>
                         vertical: 4,
                       ),
                     ),
-                    child: const Text(
-                      'Forgot password?',
-                      style: TextStyle(
+                    child: Text(
+                      AppStrings.t(locale, 'forgot_password'),
+                      style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
@@ -163,7 +165,7 @@ class _SignInPageState extends ConsumerState<SignInPage>
                 const SizedBox(height: 12),
                 AnimatedSubmitButton(
                   key: const ValueKey('signin_submit_button'),
-                  label: 'Sign In',
+                  label: AppStrings.t(locale, 'sign_in'),
                   isLoading: authState.isBusy,
                   isSuccess: authState.isSuccessMorph,
                   onPressed: _submit,
@@ -174,7 +176,7 @@ class _SignInPageState extends ConsumerState<SignInPage>
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      "Don't have an account?",
+                      AppStrings.t(locale, 'no_account'),
                       style: TextStyle(
                         fontSize: 13.5,
                         color: AppColors.surface700.withValues(alpha: 0.75),
@@ -194,9 +196,9 @@ class _SignInPageState extends ConsumerState<SignInPage>
                         foregroundColor: AppColors.brandPrimary,
                         padding: const EdgeInsets.symmetric(horizontal: 6),
                       ),
-                      child: const Text(
-                        'Create account',
-                        style: TextStyle(
+                      child: Text(
+                        AppStrings.t(locale, 'create_account'),
+                        style: const TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w700,
                         ),
