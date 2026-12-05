@@ -1,0 +1,120 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../widgets/buyer_shell_page.dart';
+
+/// Declarative router configuration for the SmartFinance Drive buyer app.
+final appRouterProvider = Provider<GoRouter>((ref) {
+  return GoRouter(
+    initialLocation: '/catalog',
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return BuyerShellPage(navigationShell: navigationShell);
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/catalog',
+                builder: (context, state) => const _PlaceholderSection(
+                  title: 'Vehicle Catalog',
+                  subtitle: 'Explore vehicles, compare specs, and view projections.',
+                  icon: Icons.directions_car_outlined,
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/simulator',
+                builder: (context, state) => const _PlaceholderSection(
+                  title: 'Credit Simulator',
+                  subtitle: 'Calculate TEA, TCEA, VAN, TIR, and SBS payment schedules.',
+                  icon: Icons.calculate_outlined,
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/scoring',
+                builder: (context, state) => const _PlaceholderSection(
+                  title: 'Credit Scoring',
+                  subtitle: 'Check your pre-evaluation score (300 - 850) and DTI.',
+                  icon: Icons.speed_outlined,
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/applications',
+                builder: (context, state) => const _PlaceholderSection(
+                  title: 'Applications',
+                  subtitle: 'Track your credit applications and test drive bookings.',
+                  icon: Icons.assignment_outlined,
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profile',
+                builder: (context, state) => const _PlaceholderSection(
+                  title: 'Buyer Profile',
+                  subtitle: 'Manage your RENIEC-verified profile and preferences.',
+                  icon: Icons.person_outline,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+});
+
+class _PlaceholderSection extends StatelessWidget {
+  const _PlaceholderSection({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 56, color: theme.colorScheme.primary),
+              const SizedBox(height: 16),
+              Text(title, style: theme.textTheme.headlineSmall),
+              const SizedBox(height: 8),
+              Text(
+                subtitle,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
