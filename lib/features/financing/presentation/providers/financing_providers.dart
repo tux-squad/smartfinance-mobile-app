@@ -1,6 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/presentation/providers/core_providers.dart';
+import '../../../analytics/application/use_cases/analytics_use_cases.dart';
+import '../../../analytics/domain/repositories/analytics_repository.dart';
+import '../../../analytics/infrastructure/datasources/analytics_remote_datasource.dart';
+import '../../../analytics/infrastructure/repositories/analytics_repository_impl.dart';
 import '../../../partners/application/use_cases/partners_use_cases.dart';
 import '../../../partners/domain/repositories/partners_repository.dart';
 import '../../../partners/infrastructure/datasources/partners_remote_datasource.dart';
@@ -82,6 +86,22 @@ final getFinancialEntitiesUseCaseProvider =
     Provider<GetFinancialEntitiesUseCase>(
   (ref) => GetFinancialEntitiesUseCase(
     repository: ref.watch(partnersRepositoryProvider),
+  ),
+);
+
+final analyticsRemoteDataSourceProvider = Provider<AnalyticsRemoteDataSource>(
+  (ref) => AnalyticsRemoteDataSource(apiClient: ref.watch(apiClientProvider)),
+);
+
+final analyticsRepositoryProvider = Provider<AnalyticsRepository>(
+  (ref) => AnalyticsRepositoryImpl(
+    remoteDataSource: ref.watch(analyticsRemoteDataSourceProvider),
+  ),
+);
+
+final getExchangeRateUseCaseProvider = Provider<GetExchangeRateUseCase>(
+  (ref) => GetExchangeRateUseCase(
+    repository: ref.watch(analyticsRepositoryProvider),
   ),
 );
 

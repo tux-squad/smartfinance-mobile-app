@@ -647,6 +647,44 @@ class _QuickEstimateHeroCard extends StatelessWidget {
               ),
             ],
           ),
+          if (state.exchangeRate != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.primary950.withValues(alpha: 0.45),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: AppColors.primary700.withValues(alpha: 0.6),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.currency_exchange_rounded,
+                    size: 13.5,
+                    color: AppColors.primary200,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'FX ${state.exchangeRate!.baseCurrency}/${state.exchangeRate!.targetCurrency}: '
+                      'S/ ${state.exchangeRate!.effectiveRate.toStringAsFixed(3)} '
+                      '(Buy ${state.exchangeRate!.buyRate.toStringAsFixed(2)} · '
+                      'Sell ${state.exchangeRate!.sellRate.toStringAsFixed(2)})',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary100,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -743,12 +781,52 @@ class _ConfigurationCard extends ConsumerWidget {
                 ),
               ),
               const Spacer(),
+              Container(
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  color: AppColors.surface100,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: ['USD', 'PEN'].map((curr) {
+                    final active = state.currency.toUpperCase() == curr;
+                    return GestureDetector(
+                      onTap: () => controller.toggleCurrency(curr),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: active
+                              ? AppColors.surface0
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          curr,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: active
+                                ? AppColors.brandPrimary
+                                : AppColors.surface700,
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(growable: false),
+                ),
+              ),
+              const SizedBox(width: 8),
               _InlineNumericPill(
                 value: state.vehiclePrice,
                 prefix: '${state.currency} ',
                 decimals: 0,
                 min: 1000,
-                max: 500000,
+                max: 2000000,
                 onSubmitted: (v) {
                   controller.updateParameters(vehiclePrice: v);
                   controller.estimateInstallment();
