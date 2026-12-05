@@ -218,6 +218,7 @@ class _ApplicationsPageState extends ConsumerState<ApplicationsPage>
                       const SizedBox(height: 14),
                       DropdownButtonFormField<String>(
                         initialValue: selectedVehicleId,
+                        dropdownColor: AppColors.surface0,
                         decoration: const InputDecoration(labelText: 'Vehicle'),
                         items: state.vehicles
                             .map(
@@ -385,6 +386,7 @@ class _ApplicationsPageState extends ConsumerState<ApplicationsPage>
                                 },
                           style: FilledButton.styleFrom(
                             backgroundColor: AppColors.brandPrimary,
+                            foregroundColor: AppColors.surface0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -484,6 +486,7 @@ class _ApplicationsPageState extends ConsumerState<ApplicationsPage>
                       const SizedBox(height: 14),
                       DropdownButtonFormField<String>(
                         initialValue: selectedVehicleId,
+                        dropdownColor: AppColors.surface0,
                         decoration: const InputDecoration(labelText: 'Vehicle'),
                         items: state.vehicles
                             .map(
@@ -505,6 +508,7 @@ class _ApplicationsPageState extends ConsumerState<ApplicationsPage>
                       const SizedBox(height: 12),
                       DropdownButtonFormField<String>(
                         initialValue: selectedDealershipId,
+                        dropdownColor: AppColors.surface0,
                         decoration: const InputDecoration(
                           labelText: 'Dealership',
                         ),
@@ -542,6 +546,21 @@ class _ApplicationsPageState extends ConsumerState<ApplicationsPage>
                             firstDate: DateTime.now(),
                             lastDate:
                                 DateTime.now().add(const Duration(days: 60)),
+                            builder: (pickerCtx, child) {
+                              return Theme(
+                                data: Theme.of(pickerCtx).copyWith(
+                                  colorScheme: Theme.of(pickerCtx)
+                                      .colorScheme
+                                      .copyWith(
+                                        primary: AppColors.brandPrimary,
+                                        onPrimary: AppColors.surface0,
+                                        surface: AppColors.surface0,
+                                        onSurface: AppColors.brandNavy,
+                                      ),
+                                ),
+                                child: child!,
+                              );
+                            },
                           );
                           if (picked != null) {
                             setModalState(() {
@@ -556,12 +575,29 @@ class _ApplicationsPageState extends ConsumerState<ApplicationsPage>
                                 );
                           }
                         },
-                        icon: const Icon(Icons.calendar_today_rounded, size: 16),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48),
+                          foregroundColor: AppColors.brandNavy,
+                          backgroundColor: AppColors.surface50,
+                          side: const BorderSide(color: AppColors.surface200),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        icon: const Icon(
+                          Icons.calendar_today_rounded,
+                          size: 16,
+                          color: AppColors.brandPrimary,
+                        ),
                         label: Text(
                           'Date: ${DateFormat('EEE, MMM d, yyyy').format(selectedDate)}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.brandNavy,
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 12),
                       if (appState.isLoadingSlots)
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 12),
@@ -584,11 +620,38 @@ class _ApplicationsPageState extends ConsumerState<ApplicationsPage>
                           runSpacing: 8,
                           children: slots.map((slot) {
                             final isSelected = selectedSlot == slot;
-                            return ChoiceChip(
-                              label: Text(DateFormat('HH:mm').format(slot)),
-                              selected: isSelected,
-                              onSelected: (_) =>
+                            return GestureDetector(
+                              onTap: () =>
                                   setModalState(() => selectedSlot = slot),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 180),
+                                curve: Curves.easeOutCubic,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 9,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? AppColors.brandPrimary
+                                      : AppColors.surface50,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? AppColors.brandPrimary
+                                        : AppColors.surface200,
+                                  ),
+                                ),
+                                child: Text(
+                                  DateFormat('HH:mm').format(slot),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: isSelected
+                                        ? AppColors.surface0
+                                        : AppColors.brandNavy,
+                                  ),
+                                ),
+                              ),
                             );
                           }).toList(growable: false),
                         ),
@@ -621,6 +684,7 @@ class _ApplicationsPageState extends ConsumerState<ApplicationsPage>
                                 },
                           style: FilledButton.styleFrom(
                             backgroundColor: AppColors.brandPrimary,
+                            foregroundColor: AppColors.surface0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
