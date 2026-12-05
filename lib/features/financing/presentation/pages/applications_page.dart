@@ -25,56 +25,27 @@ class _ApplicationsPageState extends ConsumerState<ApplicationsPage>
   int _selectedTab = 0; // 0 = Credits, 1 = Test Drives
   late final TabController _kanbanTabController;
 
-  static const _creditStatuses = <String?>[
-    null,
-    'SUBMITTED',
-    'UNDER_REVIEW',
-    'APPROVED',
-    'REJECTED',
-  ];
-
-  static const _testDriveStatuses = <String?>[
-    null,
-    'SCHEDULED',
-    'CONFIRMED',
-    'COMPLETED',
-    'CANCELLED',
-  ];
-
   @override
   void initState() {
     super.initState();
-    _kanbanTabController = TabController(length: 5, vsync: this);
+    _kanbanTabController = TabController(length: 2, vsync: this)
+      ..addListener(_handleTabChange);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(applicationsControllerProvider.notifier).loadInitial();
     });
   }
 
+  void _handleTabChange() {
+    if (_kanbanTabController.index != _selectedTab && mounted) {
+      setState(() => _selectedTab = _kanbanTabController.index);
+    }
+  }
+
   @override
   void dispose() {
+    _kanbanTabController.removeListener(_handleTabChange);
     _kanbanTabController.dispose();
     super.dispose();
-  }
-
-  List<CreditApplication> _filterApplications(
-    List<CreditApplication> all,
-    String? status,
-  ) {
-    if (status == null) return all;
-    return all.where((a) {
-      final s = a.status.toUpperCase();
-      if (status == 'SUBMITTED') return s == 'SUBMITTED' || s == 'PENDING';
-      return s == status;
-    }).toList(growable: false);
-  }
-
-  List<TestDrive> _filterTestDrives(List<TestDrive> all, String? status) {
-    if (status == null) return all;
-    return all.where((d) {
-      final s = d.status.toUpperCase();
-      if (status == 'SCHEDULED') return s == 'SCHEDULED' || s == 'PENDING';
-      return s == status;
-    }).toList(growable: false);
   }
 
   @override
@@ -123,90 +94,18 @@ class _ApplicationsPageState extends ConsumerState<ApplicationsPage>
         ),
         body: Column(
           children: [
-            Container(
-              color: AppColors.surface0,
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
-              child: _SegmentedTabBar(
-                selectedIndex: _selectedTab,
-                creditsCount: state.applications.length,
-                testDrivesCount: state.testDrives.length,
-                onSelect: (index) {
-                  setState(() => _selectedTab = index);
-                  _kanbanTabController.animateTo(0);
-                },
-              ),
-            ),
             SfKanbanTabBar(
               controller: _kanbanTabController,
-              tabs: _selectedTab == 0
-                  ? [
-                      SfKanbanTabItem(
-                        label: 'All',
-                        count: state.applications.length,
-                      ),
-                      SfKanbanTabItem(
-                        label: 'Submitted',
-                        count: _filterApplications(
-                          state.applications,
-                          'SUBMITTED',
-                        ).length,
-                      ),
-                      SfKanbanTabItem(
-                        label: 'Under Review',
-                        count: _filterApplications(
-                          state.applications,
-                          'UNDER_REVIEW',
-                        ).length,
-                      ),
-                      SfKanbanTabItem(
-                        label: 'Approved',
-                        count: _filterApplications(
-                          state.applications,
-                          'APPROVED',
-                        ).length,
-                      ),
-                      SfKanbanTabItem(
-                        label: 'Rejected',
-                        count: _filterApplications(
-                          state.applications,
-                          'REJECTED',
-                        ).length,
-                      ),
-                    ]
-                  : [
-                      SfKanbanTabItem(
-                        label: 'All',
-                        count: state.testDrives.length,
-                      ),
-                      SfKanbanTabItem(
-                        label: 'Scheduled',
-                        count: _filterTestDrives(
-                          state.testDrives,
-                          'SCHEDULED',
-                        ).length,
-                      ),
-                      SfKanbanTabItem(
-                        label: 'Confirmed',
-                        count: _filterTestDrives(
-                          state.testDrives,
-                          'CONFIRMED',
-                        ).length,
-                      ),
-                      SfKanbanTabItem(
-                        label: 'Completed',
-                        count: _filterTestDrives(
-                          state.testDrives,
-                          'COMPLETED',
-                        ).length,
-                      ),
-                      SfKanbanTabItem(
-                        label: 'Cancelled',
-                        count: _filterTestDrives(
-                          state.testDrives,
-                          'CANCELLED',
-                        ).length,
-                      ),
-                    ],
+              tabs: [
+                SfKanbanTabItem(
+                  label: 'Credits',
+                  count: state.applications.length,
+                ),
+                SfKanbanTabItem(
+                  label: 'Test Drives',
+                  count: state.testDrives.length,
+                ),
+              ],
             ),
             Expanded(
               child: state.isLoading &&
@@ -215,50 +114,31 @@ class _ApplicationsPageState extends ConsumerState<ApplicationsPage>
                   ? const Center(child: CircularProgressIndicator())
                   : TabBarView(
                       controller: _kanbanTabController,
-                      children: _selectedTab == 0
-                          ? _creditStatuses.map((status) {
-                              final items = _filterApplications(
-                                state.applications,
-                                status,
-                              );
-                              return RefreshIndicator(
-                                onRefresh: () => controller.loadInitial(),
-                                child: _CreditsList(
-                                  key: ValueKey(
-                                    'credits_${status ?? 'all'}',
-                                  ),
-                                  items: items,
-                                  state: state,
-                                  colors: colors,
-                                  onNewApplication: () =>
-                                      _openNewApplicationSheet(context, state),
-                                ),
-                              );
-                            }).toList(growable: false)
-                          : _testDriveStatuses.map((status) {
-                              final items = _filterTestDrives(
-                                state.testDrives,
-                                status,
-                              );
-                              return RefreshIndicator(
-                                onRefresh: () => controller.loadInitial(),
-                                child: _TestDrivesList(
-                                  key: ValueKey(
-                                    'drives_${status ?? 'all'}',
-                                  ),
-                                  items: items,
-                                  state: state,
-                                  colors: colors,
-                                  onBookTestDrive: () =>
-                                      _openScheduleTestDriveSheet(
-                                    context,
-                                    state,
-                                  ),
-                                  onCancel: (id) =>
-                                      controller.cancelTestDrive(id),
-                                ),
-                              );
-                            }).toList(growable: false),
+                      children: [
+                        RefreshIndicator(
+                          onRefresh: () => controller.loadInitial(),
+                          child: _CreditsList(
+                            key: const ValueKey('credits_tab'),
+                            items: state.applications,
+                            state: state,
+                            colors: colors,
+                            onNewApplication: () =>
+                                _openNewApplicationSheet(context, state),
+                          ),
+                        ),
+                        RefreshIndicator(
+                          onRefresh: () => controller.loadInitial(),
+                          child: _TestDrivesList(
+                            key: const ValueKey('test_drives_tab'),
+                            items: state.testDrives,
+                            state: state,
+                            colors: colors,
+                            onBookTestDrive: () =>
+                                _openScheduleTestDriveSheet(context, state),
+                            onCancel: (id) => controller.cancelTestDrive(id),
+                          ),
+                        ),
+                      ],
                     ),
             ),
           ],
@@ -786,76 +666,6 @@ class _HeaderNewButton extends StatelessWidget {
       label: Text(
         label,
         style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
-      ),
-    );
-  }
-}
-
-class _SegmentedTabBar extends StatelessWidget {
-  const _SegmentedTabBar({
-    required this.selectedIndex,
-    required this.creditsCount,
-    required this.testDrivesCount,
-    required this.onSelect,
-  });
-
-  final int selectedIndex;
-  final int creditsCount;
-  final int testDrivesCount;
-  final ValueChanged<int> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    final labels = [
-      'Credits ($creditsCount)',
-      'Test Drives ($testDrivesCount)',
-    ];
-
-    return Container(
-      height: 46,
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: AppColors.surface100,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.surface200),
-      ),
-      child: Row(
-        children: List.generate(labels.length, (index) {
-          final selected = selectedIndex == index;
-          return Expanded(
-            child: GestureDetector(
-              onTap: () => onSelect(index),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutCubic,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: selected ? AppColors.surface0 : Colors.transparent,
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: selected
-                      ? [
-                          BoxShadow(
-                            color: AppColors.brandNavy.withValues(alpha: 0.08),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
-                          ),
-                        ]
-                      : null,
-                ),
-                child: Text(
-                  labels[index],
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: selected
-                        ? AppColors.brandPrimary
-                        : AppColors.surface700,
-                  ),
-                ),
-              ),
-            ),
-          );
-        }),
       ),
     );
   }
