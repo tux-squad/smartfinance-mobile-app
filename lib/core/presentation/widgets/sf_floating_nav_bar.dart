@@ -18,8 +18,7 @@ class SfNavItem {
   final String label;
 }
 
-/// Floating Dark Navy navigation dock with a gliding primary-blue pill,
-/// icon scale reactivity, and haptic feedback.
+/// Floating light-surface navigation dock aligned with SmartFinance Drive tokens.
 class SfFloatingNavBar extends StatelessWidget {
   const SfFloatingNavBar({
     required this.items,
@@ -47,29 +46,17 @@ class SfFloatingNavBar extends StatelessWidget {
             height: 64,
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppColors.brandNavy,
-                  AppColors.primary800,
-                ],
-              ),
+              color: AppColors.surface0,
               borderRadius: BorderRadius.circular(28),
               border: Border.all(
-                color: Colors.white.withAlpha(36),
+                color: AppColors.surface200,
                 width: 1,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.brandNavy.withAlpha(56),
+                  color: AppColors.brandNavy.withAlpha(22),
                   blurRadius: 24,
-                  offset: const Offset(0, 10),
-                ),
-                BoxShadow(
-                  color: AppColors.brandPrimary.withAlpha(34),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
+                  offset: const Offset(0, 8),
                 ),
               ],
             ),
@@ -87,19 +74,15 @@ class SfFloatingNavBar extends StatelessWidget {
                       width: slotWidth,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              AppColors.primary300.withAlpha(82),
-                              AppColors.brandPrimary.withAlpha(46),
-                            ],
-                          ),
+                          color: AppColors.brandPrimary,
                           borderRadius: BorderRadius.circular(22),
-                          border: Border.all(
-                            color: Colors.white.withAlpha(115),
-                            width: 1,
-                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.brandPrimary.withAlpha(56),
+                              blurRadius: 10,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -150,7 +133,7 @@ class _FloatingNavSlotState extends State<_FloatingNavSlot> {
   @override
   Widget build(BuildContext context) {
     final selected = widget.selected;
-    final color = selected ? AppColors.surface0 : const Color(0xFF94A3B8);
+    final color = selected ? AppColors.surface0 : AppColors.surface700;
 
     return GestureDetector(
       key: widget.item.key,
@@ -167,12 +150,12 @@ class _FloatingNavSlotState extends State<_FloatingNavSlot> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             AnimatedScale(
-              scale: selected ? 1.12 : 1.0,
+              scale: selected ? 1.08 : 1.0,
               duration: const Duration(milliseconds: 240),
               curve: Curves.easeOutBack,
               child: Icon(
                 selected ? widget.item.selectedIcon : widget.item.icon,
-                size: 21,
+                size: 20,
                 color: color,
               ),
             ),
