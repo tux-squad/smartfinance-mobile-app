@@ -77,6 +77,13 @@ final deleteSimulationUseCaseProvider = Provider<DeleteSimulationUseCase>(
   ),
 );
 
+final updateSimulationContactConsentUseCaseProvider =
+    Provider<UpdateSimulationContactConsentUseCase>(
+  (ref) => UpdateSimulationContactConsentUseCase(
+    repository: ref.watch(financingRepositoryProvider),
+  ),
+);
+
 final partnersRemoteDataSourceProvider = Provider<PartnersRemoteDataSource>(
   (ref) => PartnersRemoteDataSource(apiClient: ref.watch(apiClientProvider)),
 );
@@ -168,6 +175,13 @@ final scheduleTestDriveUseCaseProvider = Provider<ScheduleTestDriveUseCase>(
 
 final cancelTestDriveUseCaseProvider = Provider<CancelTestDriveUseCase>(
   (ref) => CancelTestDriveUseCase(
+    repository: ref.watch(crmRepositoryProvider),
+    eventBus: ref.watch(domainEventBusProvider),
+  ),
+);
+
+final createProspectUseCaseProvider = Provider<CreateProspectUseCase>(
+  (ref) => CreateProspectUseCase(
     repository: ref.watch(crmRepositoryProvider),
     eventBus: ref.watch(domainEventBusProvider),
   ),
