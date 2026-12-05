@@ -2,13 +2,47 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../features/iam/presentation/pages/forgot_password_page.dart';
+import '../../../features/iam/presentation/pages/register_onboarding_page.dart';
+import '../../../features/iam/presentation/pages/sign_in_page.dart';
+import '../../../features/iam/presentation/providers/iam_providers.dart';
 import '../widgets/buyer_shell_page.dart';
 
 /// Declarative router configuration for the SmartFinance Drive buyer app.
 final appRouterProvider = Provider<GoRouter>((ref) {
+  final isAuthenticated = ref.watch(
+    authControllerProvider.select((state) => state.isAuthenticated),
+  );
+
   return GoRouter(
     initialLocation: '/catalog',
+    redirect: (context, state) {
+      final location = state.matchedLocation;
+      final isAuthRoute = location == '/login' ||
+          location == '/register' ||
+          location == '/forgot-password';
+
+      if (!isAuthenticated && !isAuthRoute) {
+        return '/login';
+      }
+      if (isAuthenticated && isAuthRoute) {
+        return '/catalog';
+      }
+      return null;
+    },
     routes: [
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => const SignInPage(),
+      ),
+      GoRoute(
+        path: '/register',
+        builder: (context, state) => const RegisterOnboardingPage(),
+      ),
+      GoRoute(
+        path: '/forgot-password',
+        builder: (context, state) => const ForgotPasswordPage(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return BuyerShellPage(navigationShell: navigationShell);
@@ -20,7 +54,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: '/catalog',
                 builder: (context, state) => const _PlaceholderSection(
                   title: 'Vehicle Catalog',
-                  subtitle: 'Explore vehicles, compare specs, and view projections.',
+                  subtitle:
+                      'Explore vehicles, compare specs, and view projections.',
                   icon: Icons.directions_car_outlined,
                 ),
               ),
@@ -32,7 +67,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: '/simulator',
                 builder: (context, state) => const _PlaceholderSection(
                   title: 'Credit Simulator',
-                  subtitle: 'Calculate TEA, TCEA, VAN, TIR, and SBS payment schedules.',
+                  subtitle:
+                      'Calculate TEA, TCEA, VAN, TIR, and SBS payment schedules.',
                   icon: Icons.calculate_outlined,
                 ),
               ),
@@ -44,7 +80,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: '/scoring',
                 builder: (context, state) => const _PlaceholderSection(
                   title: 'Credit Scoring',
-                  subtitle: 'Check your pre-evaluation score (300 - 850) and DTI.',
+                  subtitle:
+                      'Check your pre-evaluation score (300 - 850) and DTI.',
                   icon: Icons.speed_outlined,
                 ),
               ),
@@ -56,7 +93,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: '/applications',
                 builder: (context, state) => const _PlaceholderSection(
                   title: 'Applications',
-                  subtitle: 'Track your credit applications and test drive bookings.',
+                  subtitle:
+                      'Track your credit applications and test drive bookings.',
                   icon: Icons.assignment_outlined,
                 ),
               ),
@@ -68,7 +106,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: '/profile',
                 builder: (context, state) => const _PlaceholderSection(
                   title: 'Buyer Profile',
-                  subtitle: 'Manage your RENIEC-verified profile and preferences.',
+                  subtitle:
+                      'Manage your RENIEC-verified profile and preferences.',
                   icon: Icons.person_outline,
                 ),
               ),
