@@ -19,7 +19,7 @@ class PartnersRemoteDataSource {
       'page': page.toString(),
       'size': size.toString(),
       'sort': 'name,asc',
-      if (search != null) 'search': search,
+      'search': ?search,
     };
 
     return _apiClient.get(
