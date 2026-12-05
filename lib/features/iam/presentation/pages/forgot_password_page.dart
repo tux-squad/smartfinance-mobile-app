@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/iam_providers.dart';
 import '../widgets/auth_animated_widgets.dart';
 
-/// Password recovery and token-based reset screen.
+/// Password recovery and token-based reset screen inside [AuthScaffold].
 class ForgotPasswordPage extends ConsumerStatefulWidget {
   const ForgotPasswordPage({super.key});
 
@@ -54,97 +54,75 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authControllerProvider);
 
-    return Scaffold(
-      body: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              const AuthBrandHeader(
-                title: 'Recover Password',
-                subtitle:
-                    'Request a reset token via email and set a new password.',
-                showBackButton: true,
-              ),
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: ShakeOnError(
-                  shakeTrigger: _shakeCounter,
-                  child: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          AuthFeedbackBanner(
-                            errorMessage: authState.errorMessage,
-                            infoMessage: authState.infoMessage,
+    return AuthScaffold(
+      title: 'Recover Password',
+      subtitle: _hasRequestedReset
+          ? 'Enter the reset token from your email and choose a new password.'
+          : 'Request a reset token via email to regain access.',
+      showBackButton: true,
+      showLogo: false,
+      child: ShakeOnError(
+        shakeTrigger: _shakeCounter,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AuthFeedbackBanner(
+              errorMessage: authState.errorMessage,
+              infoMessage: authState.infoMessage,
+            ),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 280),
+              child: !_hasRequestedReset
+                  ? Column(
+                      key: const ValueKey('request_recovery'),
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextField(
+                          controller: _emailController,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: authInputDecoration(
+                            hintText: 'Account email',
+                            prefixIcon: Icons.email_outlined,
                           ),
-                          AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 280),
-                            child: !_hasRequestedReset
-                                ? Column(
-                                    key: const ValueKey('request_recovery'),
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      TextField(
-                                        controller: _emailController,
-                                        keyboardType:
-                                            TextInputType.emailAddress,
-                                        decoration: const InputDecoration(
-                                          labelText: 'Account email',
-                                          prefixIcon:
-                                              Icon(Icons.mail_outline_rounded),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 18),
-                                      AnimatedSubmitButton(
-                                        label: 'Send Recovery Email',
-                                        isLoading: authState.isBusy,
-                                        onPressed: _requestRecovery,
-                                      ),
-                                    ],
-                                  )
-                                : Column(
-                                    key: const ValueKey('confirm_reset'),
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      TextField(
-                                        controller: _tokenController,
-                                        decoration: const InputDecoration(
-                                          labelText: 'Reset token',
-                                          prefixIcon: Icon(Icons.key_outlined),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 14),
-                                      TextField(
-                                        controller: _newPasswordController,
-                                        obscureText: true,
-                                        decoration: const InputDecoration(
-                                          labelText: 'New password',
-                                          prefixIcon:
-                                              Icon(Icons.lock_reset_rounded),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 18),
-                                      AnimatedSubmitButton(
-                                        label: 'Reset Password',
-                                        isLoading: authState.isBusy,
-                                        onPressed: _resetPassword,
-                                      ),
-                                    ],
-                                  ),
+                        ),
+                        const SizedBox(height: 18),
+                        AnimatedSubmitButton(
+                          label: 'Send Recovery Email',
+                          isLoading: authState.isBusy,
+                          onPressed: _requestRecovery,
+                        ),
+                      ],
+                    )
+                  : Column(
+                      key: const ValueKey('confirm_reset'),
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextField(
+                          controller: _tokenController,
+                          decoration: authInputDecoration(
+                            hintText: 'Reset token',
+                            prefixIcon: Icons.vpn_key_outlined,
                           ),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(height: 14),
+                        TextField(
+                          controller: _newPasswordController,
+                          obscureText: true,
+                          decoration: authInputDecoration(
+                            hintText: 'New password (min 8 chars)',
+                            prefixIcon: Icons.lock_reset_rounded,
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        AnimatedSubmitButton(
+                          label: 'Reset Password',
+                          isLoading: authState.isBusy,
+                          onPressed: _resetPassword,
+                        ),
+                      ],
                     ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
