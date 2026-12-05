@@ -17,7 +17,8 @@ class VehicleDetailPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncDetail = ref.watch(vehicleDetailProvider(vehicleId));
-    final colors = Theme.of(context).extension<SmartFinanceColors>()!;
+    final colors = Theme.of(context).extension<SmartFinanceColors>() ??
+        SmartFinanceColors.light;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Vehicle Details')),
@@ -205,7 +206,8 @@ class _DepreciationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<SmartFinanceColors>()!;
+    final colors = Theme.of(context).extension<SmartFinanceColors>() ??
+        SmartFinanceColors.light;
 
     return Card(
       child: Padding(

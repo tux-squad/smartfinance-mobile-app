@@ -49,7 +49,8 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(catalogControllerProvider);
-    final colors = Theme.of(context).extension<SmartFinanceColors>()!;
+    final colors = Theme.of(context).extension<SmartFinanceColors>() ??
+        SmartFinanceColors.light;
 
     return Scaffold(
       appBar: AppBar(
@@ -318,7 +319,8 @@ class _VehicleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<SmartFinanceColors>()!;
+    final colors = Theme.of(context).extension<SmartFinanceColors>() ??
+        SmartFinanceColors.light;
     final priceFormatted = NumberFormat.currency(
       symbol: '${vehicle.currency} ',
       decimalDigits: 0,

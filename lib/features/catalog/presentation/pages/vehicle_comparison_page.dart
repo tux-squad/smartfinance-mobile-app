@@ -15,7 +15,8 @@ class VehicleComparisonPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final comparisonResult =
         ref.read(catalogControllerProvider.notifier).buildComparison();
-    final colors = Theme.of(context).extension<SmartFinanceColors>()!;
+    final colors = Theme.of(context).extension<SmartFinanceColors>() ??
+        SmartFinanceColors.light;
 
     return Scaffold(
       appBar: AppBar(
