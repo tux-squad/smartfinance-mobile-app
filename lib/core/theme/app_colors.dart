@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 abstract final class AppColors {
   // Brand identity
   static const Color brandNavy = Color(0xFF09152E);
-  static const Color brandPrimary = Color(0xFF1D4ED8);
+  static const Color brandPrimary = Color(0xFF132756);
   static const Color brandAccent = Color(0xFF0284C7);
 
   // Primary scale (50 - 950)

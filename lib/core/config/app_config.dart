@@ -2,7 +2,7 @@
 class AppConfig {
   const AppConfig({
     required this.apiBaseUrl,
-    this.requestTimeout = const Duration(seconds: 20),
+    this.requestTimeout = const Duration(seconds: 35),
   });
 
   /// Base URL of the SmartFinance Drive REST API.
@@ -11,11 +11,11 @@ class AppConfig {
   /// Default HTTP request timeout.
   final Duration requestTimeout;
 
-  /// Creates configuration from `--dart-define` values with local defaults.
+  /// Creates configuration from `--dart-define` values with production defaults.
   factory AppConfig.fromEnvironment() {
     const baseUrl = String.fromEnvironment(
       'API_BASE_URL',
-      defaultValue: 'http://localhost:8080',
+      defaultValue: 'https://smartfinance-drive-platform.onrender.com',
     );
     return const AppConfig(apiBaseUrl: baseUrl);
   }

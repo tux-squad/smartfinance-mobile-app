@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// Persistent bottom navigation shell for the Buyer (`ROLE_USER`) experience.
+import 'sf_floating_nav_bar.dart';
+
+/// Persistent floating dock navigation shell for the Buyer (`ROLE_USER`).
 class BuyerShellPage extends StatelessWidget {
   const BuyerShellPage({required this.navigationShell, super.key});
 
@@ -10,8 +12,9 @@ class BuyerShellPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       body: navigationShell,
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: SfFloatingNavBar(
         selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: (index) {
           navigationShell.goBranch(
@@ -19,30 +22,35 @@ class BuyerShellPage extends StatelessWidget {
             initialLocation: index == navigationShell.currentIndex,
           );
         },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.directions_car_outlined),
-            selectedIcon: Icon(Icons.directions_car),
+        items: const [
+          SfNavItem(
+            key: ValueKey('nav_catalog'),
+            icon: Icons.directions_car_outlined,
+            selectedIcon: Icons.directions_car_rounded,
             label: 'Catalog',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.calculate_outlined),
-            selectedIcon: Icon(Icons.calculate),
+          SfNavItem(
+            key: ValueKey('nav_simulator'),
+            icon: Icons.calculate_outlined,
+            selectedIcon: Icons.calculate_rounded,
             label: 'Simulator',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.speed_outlined),
-            selectedIcon: Icon(Icons.speed),
+          SfNavItem(
+            key: ValueKey('nav_scoring'),
+            icon: Icons.speed_outlined,
+            selectedIcon: Icons.speed_rounded,
             label: 'Scoring',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.assignment_outlined),
-            selectedIcon: Icon(Icons.assignment),
+          SfNavItem(
+            key: ValueKey('nav_credits'),
+            icon: Icons.assignment_outlined,
+            selectedIcon: Icons.assignment_rounded,
             label: 'Credits',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
+          SfNavItem(
+            key: ValueKey('nav_profile'),
+            icon: Icons.person_outline_rounded,
+            selectedIcon: Icons.person_rounded,
             label: 'Profile',
           ),
         ],

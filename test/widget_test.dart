@@ -4,17 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartfinance_mobile_app/main.dart';
 
 void main() {
-  testWidgets('SmartFinanceApp renders buyer navigation shell', (
+  testWidgets('SmartFinanceApp redirects unauthenticated users to Sign In', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const ProviderScope(child: SmartFinanceApp()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Vehicle Catalog'), findsNWidgets(2));
-    expect(find.text('Catalog'), findsOneWidget);
-    expect(find.text('Simulator'), findsOneWidget);
-    expect(find.text('Scoring'), findsOneWidget);
-    expect(find.text('Credits'), findsOneWidget);
-    expect(find.text('Profile'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Sign In'), findsWidgets);
   });
 }

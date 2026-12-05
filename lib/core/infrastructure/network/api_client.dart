@@ -25,6 +25,7 @@ class ApiClient {
     String path, {
     Map<String, String>? queryParameters,
     bool authenticated = true,
+    String? bearerToken,
     required T Function(dynamic json) parser,
   }) {
     return _send(
@@ -32,6 +33,7 @@ class ApiClient {
       path: path,
       queryParameters: queryParameters,
       authenticated: authenticated,
+      bearerToken: bearerToken,
       parser: parser,
     );
   }
@@ -101,6 +103,7 @@ class ApiClient {
     Map<String, String>? queryParameters,
     Object? body,
     required bool authenticated,
+    String? bearerToken,
     required T Function(dynamic json) parser,
   }) async {
     try {
@@ -118,7 +121,9 @@ class ApiClient {
         'Accept': 'application/json',
       };
 
-      if (authenticated) {
+      if (bearerToken != null && bearerToken.isNotEmpty) {
+        headers['Authorization'] = 'Bearer $bearerToken';
+      } else if (authenticated) {
         final token = await tokenStorage.readAccessToken();
         if (token != null && token.isNotEmpty) {
           headers['Authorization'] = 'Bearer $token';
