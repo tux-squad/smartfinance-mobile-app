@@ -6,7 +6,7 @@ import '../controllers/auth_controller.dart';
 import '../providers/iam_providers.dart';
 import '../widgets/auth_animated_widgets.dart';
 
-/// 3-step atomic buyer onboarding flow with email OTP and RENIEC DNI lookup.
+/// 3-step atomic buyer onboarding flow inside the DriveOS-style [AuthScaffold].
 class RegisterOnboardingPage extends ConsumerStatefulWidget {
   const RegisterOnboardingPage({super.key});
 
@@ -94,68 +94,49 @@ class _RegisterOnboardingPageState
     final authState = ref.watch(authControllerProvider);
     final step = authState.onboardingStep;
 
-    return Scaffold(
-      body: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              AuthBrandHeader(
-                title: 'Create Buyer Account',
-                subtitle: switch (step) {
-                  0 => 'Step 1 of 3 — Verify your email address',
-                  1 => 'Step 2 of 3 — Enter your 6-digit OTP code',
-                  _ => 'Step 3 of 3 — Identity (RENIEC) & financial profile',
-                },
-                showBackButton: true,
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-                child: Column(
-                  children: [
-                    _AnimatedStepProgress(currentStep: step),
-                    const SizedBox(height: 16),
-                    ShakeOnError(
-                      shakeTrigger: _shakeCounter,
-                      child: Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(20),
-                          child: Column(
-                            children: [
-                              AuthFeedbackBanner(
-                                errorMessage: authState.errorMessage,
-                                infoMessage: authState.infoMessage,
-                              ),
-                              AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 300),
-                                transitionBuilder: (child, animation) =>
-                                    FadeTransition(
-                                  opacity: animation,
-                                  child: SlideTransition(
-                                    position: Tween<Offset>(
-                                      begin: const Offset(0.06, 0),
-                                      end: Offset.zero,
-                                    ).animate(animation),
-                                    child: child,
-                                  ),
-                                ),
-                                child: switch (step) {
-                                  0 => _buildEmailStep(authState),
-                                  1 => _buildOtpStep(authState),
-                                  _ => _buildIdentityStep(authState),
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+    return AuthScaffold(
+      title: 'Create Buyer Account',
+      subtitle: switch (step) {
+        0 => 'Step 1 of 3 — Verify your email address',
+        1 => 'Step 2 of 3 — Enter your 6-digit OTP code',
+        _ => 'Step 3 of 3 — Identity (RENIEC) & financial profile',
+      },
+      showBackButton: true,
+      showLogo: false,
+      child: Column(
+        children: [
+          _AnimatedStepProgress(currentStep: step),
+          const SizedBox(height: 18),
+          ShakeOnError(
+            shakeTrigger: _shakeCounter,
+            child: Column(
+              children: [
+                AuthFeedbackBanner(
+                  errorMessage: authState.errorMessage,
+                  infoMessage: authState.infoMessage,
                 ),
-              ),
-            ],
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 280),
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0.05, 0),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: child,
+                    ),
+                  ),
+                  child: switch (step) {
+                    0 => _buildEmailStep(authState),
+                    1 => _buildOtpStep(authState),
+                    _ => _buildIdentityStep(authState),
+                  },
+                ),
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -169,10 +150,9 @@ class _RegisterOnboardingPageState
           key: const ValueKey('onboarding_email_field'),
           controller: _emailController,
           keyboardType: TextInputType.emailAddress,
-          decoration: const InputDecoration(
-            labelText: 'Email address',
+          decoration: authInputDecoration(
             hintText: 'buyer@example.com',
-            prefixIcon: Icon(Icons.mail_outline_rounded),
+            prefixIcon: Icons.email_outlined,
           ),
         ),
         const SizedBox(height: 20),
@@ -196,10 +176,9 @@ class _RegisterOnboardingPageState
           controller: _otpController,
           keyboardType: TextInputType.number,
           maxLength: 6,
-          decoration: const InputDecoration(
-            labelText: '6-digit verification code',
-            hintText: '123456',
-            prefixIcon: Icon(Icons.pin_outlined),
+          decoration: authInputDecoration(
+            hintText: '6-digit code (e.g. 123456)',
+            prefixIcon: Icons.pin_outlined,
           ),
         ),
         const SizedBox(height: 16),
@@ -232,9 +211,9 @@ class _RegisterOnboardingPageState
                 controller: _dniController,
                 keyboardType: TextInputType.number,
                 maxLength: 8,
-                decoration: const InputDecoration(
-                  labelText: 'DNI (8 digits)',
-                  prefixIcon: Icon(Icons.badge_outlined),
+                decoration: authInputDecoration(
+                  hintText: 'DNI (8 digits)',
+                  prefixIcon: Icons.badge_outlined,
                   counterText: '',
                 ),
               ),
@@ -257,9 +236,9 @@ class _RegisterOnboardingPageState
         TextField(
           key: const ValueKey('onboarding_names_field'),
           controller: _fullNamesController,
-          decoration: const InputDecoration(
-            labelText: 'Full legal names',
-            prefixIcon: Icon(Icons.person_outline_rounded),
+          decoration: authInputDecoration(
+            hintText: 'Full legal names',
+            prefixIcon: Icons.person_outline_rounded,
           ),
         ),
         const SizedBox(height: 14),
@@ -267,10 +246,9 @@ class _RegisterOnboardingPageState
           key: const ValueKey('onboarding_phone_field'),
           controller: _phoneController,
           keyboardType: TextInputType.phone,
-          decoration: const InputDecoration(
-            labelText: 'Mobile phone (+51)',
-            hintText: '987654321',
-            prefixIcon: Icon(Icons.phone_android_rounded),
+          decoration: authInputDecoration(
+            hintText: 'Mobile phone (+51)',
+            prefixIcon: Icons.phone_android_rounded,
           ),
         ),
         const SizedBox(height: 14),
@@ -282,9 +260,9 @@ class _RegisterOnboardingPageState
                 key: const ValueKey('onboarding_income_field'),
                 controller: _incomeController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Monthly income',
-                  prefixIcon: Icon(Icons.payments_outlined),
+                decoration: authInputDecoration(
+                  hintText: 'Monthly income',
+                  prefixIcon: Icons.payments_outlined,
                 ),
               ),
             ),
@@ -292,7 +270,10 @@ class _RegisterOnboardingPageState
             Expanded(
               child: DropdownButtonFormField<String>(
                 initialValue: _currency,
-                decoration: const InputDecoration(labelText: 'Currency'),
+                decoration: authInputDecoration(
+                  hintText: 'PEN',
+                  prefixIcon: Icons.attach_money_rounded,
+                ),
                 items: const [
                   DropdownMenuItem(value: 'PEN', child: Text('PEN')),
                   DropdownMenuItem(value: 'USD', child: Text('USD')),
@@ -307,7 +288,10 @@ class _RegisterOnboardingPageState
         const SizedBox(height: 14),
         DropdownButtonFormField<String>(
           initialValue: _employmentStatus,
-          decoration: const InputDecoration(labelText: 'Employment status'),
+          decoration: authInputDecoration(
+            hintText: 'Employment status',
+            prefixIcon: Icons.work_outline_rounded,
+          ),
           items: const [
             DropdownMenuItem(value: 'EMPLOYED', child: Text('Employed')),
             DropdownMenuItem(
@@ -328,9 +312,9 @@ class _RegisterOnboardingPageState
           key: const ValueKey('onboarding_password_field'),
           controller: _passwordController,
           obscureText: true,
-          decoration: const InputDecoration(
-            labelText: 'Password (min 8 chars)',
-            prefixIcon: Icon(Icons.lock_outline_rounded),
+          decoration: authInputDecoration(
+            hintText: 'Password (min 8 chars)',
+            prefixIcon: Icons.lock_outline_rounded,
           ),
         ),
         const SizedBox(height: 8),

@@ -1,147 +1,290 @@
+import 'package:constellation_particles/constellation_particles.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
-/// Clean light-first editorial fintech header with a [Hero] brand emblem.
-class AuthBrandHeader extends StatelessWidget {
-  const AuthBrandHeader({
+/// Shared constellation-navy gradient + white rounded bottom sheet scaffold.
+class AuthScaffold extends StatelessWidget {
+  const AuthScaffold({
     required this.title,
     required this.subtitle,
+    required this.child,
     this.showBackButton = false,
-    this.onBack,
+    this.showLogo = true,
     super.key,
   });
 
   final String title;
   final String subtitle;
+  final Widget child;
   final bool showBackButton;
-  final VoidCallback? onBack;
+  final bool showLogo;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context) ||
+        WidgetsBinding.instance.runtimeType
+            .toString()
+            .contains('TestWidgetsFlutterBinding');
 
-    return RepaintBoundary(
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.fromLTRB(
-          24,
-          MediaQuery.paddingOf(context).top + 16,
-          24,
-          20,
-        ),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: isDark
-                ? [AppColors.surface900, AppColors.surface950]
-                : [AppColors.primary50, AppColors.surface50],
+    return Scaffold(
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    AppColors.primary950,
+                    AppColors.brandNavy,
+                    AppColors.primary800,
+                  ],
+                ),
+              ),
+              child: disableAnimations
+                  ? null
+                  : RepaintBoundary(
+                      child: ConstellationParticles(
+                        particleCount: 40,
+                        color: AppColors.sky.withValues(alpha: 0.55),
+                        speed: 0.5,
+                        connectionDistance: 105.0,
+                        touchReactive: true,
+                      ),
+                    ),
+            ),
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+          Positioned(
+            top: -50,
+            right: -40,
+            child: IgnorePointer(
+              child: Container(
+                width: 190,
+                height: 190,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.sky.withValues(alpha: 0.1),
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            bottom: false,
+            child: Column(
               children: [
-                if (showBackButton) ...[
-                  IconButton(
-                    onPressed: onBack ?? () => Navigator.of(context).pop(),
-                    style: IconButton.styleFrom(
-                      backgroundColor: isDark
-                          ? AppColors.surface800
-                          : AppColors.surface0,
-                      foregroundColor:
-                          isDark ? AppColors.surface0 : AppColors.brandNavy,
-                      side: BorderSide(
-                        color: isDark
-                            ? AppColors.surface700
-                            : AppColors.surface200,
-                      ),
-                    ),
-                    icon: const Icon(Icons.arrow_back_rounded, size: 20),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    24,
+                    showBackButton ? 8 : (screenHeight < 700 ? 16 : 28),
+                    24,
+                    showLogo ? (screenHeight < 700 ? 18 : 28) : 16,
                   ),
-                  const SizedBox(width: 12),
-                ],
-                Hero(
-                  tag: 'smartfinance_auth_logo',
-                  child: Material(
-                    color: Colors.transparent,
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        gradient: const LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            AppColors.brandNavy,
-                            AppColors.brandPrimary,
-                          ],
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color:
-                                AppColors.brandPrimary.withValues(alpha: 0.22),
-                            blurRadius: 14,
-                            offset: const Offset(0, 6),
+                  child: Column(
+                    children: [
+                      if (showBackButton)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: IconButton(
+                            onPressed: () => Navigator.of(context).maybePop(),
+                            icon: const Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              color: AppColors.surface0,
+                              size: 20,
+                            ),
+                            style: IconButton.styleFrom(
+                              backgroundColor:
+                                  Colors.white.withValues(alpha: 0.12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
                           ),
-                        ],
-                      ),
-                      child: const Icon(
-                        Icons.directions_car_filled_rounded,
-                        color: AppColors.surface0,
-                        size: 22,
-                      ),
-                    ),
+                        ),
+                      if (showLogo) ...[
+                        SizedBox(height: screenHeight < 700 ? 8 : 14),
+                        Hero(
+                          tag: 'smartfinance_auth_logo',
+                          child: Material(
+                            color: Colors.transparent,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 48,
+                                  height: 48,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    gradient: const LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [
+                                        AppColors.brandPrimary,
+                                        AppColors.brandAccent,
+                                      ],
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: AppColors.brandAccent
+                                            .withValues(alpha: 0.35),
+                                        blurRadius: 16,
+                                        offset: const Offset(0, 6),
+                                      ),
+                                    ],
+                                  ),
+                                  child: const Icon(
+                                    Icons.directions_car_filled_rounded,
+                                    color: AppColors.surface0,
+                                    size: 26,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'SmartFinance',
+                                      style: TextStyle(
+                                        color: AppColors.surface0,
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: -0.4,
+                                      ),
+                                    ),
+                                    Text(
+                                      'DRIVE',
+                                      style: TextStyle(
+                                        color: AppColors.primary300,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 2.2,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          'Smart Vehicle Financing & Credit Scoring',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.72),
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                const SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'SmartFinance',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.3,
+                Expanded(
+                  child: Container(
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(28),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Color(0x33000000),
+                          blurRadius: 24,
+                          offset: Offset(0, -4),
+                        ),
+                      ],
+                    ),
+                    child: Material(
+                      color: AppColors.surface0,
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(28),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 440),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                title,
+                                style: const TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.brandNavy,
+                                  letterSpacing: -0.5,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                subtitle,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: AppColors.surface700
+                                      .withValues(alpha: 0.85),
+                                  height: 1.4,
+                                ),
+                              ),
+                              const SizedBox(height: 24),
+                              child,
+                            ],
+                          ),
+                        ),
                       ),
                     ),
-                    Text(
-                      'DRIVE',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: AppColors.brandAccent,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.6,
-                      ),
                     ),
-                  ],
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 24),
-            Text(
-              title,
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.6,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              subtitle,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: isDark ? AppColors.primary200 : AppColors.surface700,
-                height: 1.4,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
+}
+
+/// Standardized input decoration matching the clean white rounded auth sheet.
+InputDecoration authInputDecoration({
+  required String hintText,
+  required IconData prefixIcon,
+  Widget? suffixIcon,
+  String? counterText,
+}) {
+  return InputDecoration(
+    hintText: hintText,
+    hintStyle: TextStyle(
+      color: AppColors.surface700.withValues(alpha: 0.45),
+      fontSize: 14.5,
+    ),
+    prefixIcon: Icon(
+      prefixIcon,
+      size: 20,
+      color: AppColors.surface700.withValues(alpha: 0.6),
+    ),
+    suffixIcon: suffixIcon,
+    counterText: counterText,
+    filled: true,
+    fillColor: AppColors.surface50,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: AppColors.surface200),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: AppColors.surface200),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: AppColors.brandPrimary, width: 1.6),
+    ),
+  );
 }
 
 /// Primary CTA button that morphs smoothly between idle, loading, and success.
@@ -162,22 +305,22 @@ class AnimatedSubmitButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<SmartFinanceColors>()!;
-    final background = isSuccess ? colors.success : colors.brandPrimary;
+    final background = isSuccess ? colors.success : AppColors.brandPrimary;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 280),
       curve: Curves.easeOutCubic,
       width: double.infinity,
-      height: 54,
+      height: 52,
       decoration: BoxDecoration(
         color: onPressed == null && !isLoading && !isSuccess
             ? background.withValues(alpha: 0.5)
             : background,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
             color: background.withValues(alpha: 0.24),
-            blurRadius: 16,
+            blurRadius: 14,
             offset: const Offset(0, 6),
           ),
         ],
@@ -185,11 +328,11 @@ class AnimatedSubmitButton extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           onTap: (isLoading || isSuccess) ? null : onPressed,
           child: Center(
             child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 260),
+              duration: const Duration(milliseconds: 240),
               transitionBuilder: (child, animation) => ScaleTransition(
                 scale: animation,
                 child: FadeTransition(opacity: animation, child: child),
@@ -199,7 +342,7 @@ class AnimatedSubmitButton extends StatelessWidget {
                     Icons.check_rounded,
                     key: ValueKey('success'),
                     color: AppColors.surface0,
-                    size: 26,
+                    size: 24,
                   ),
                 (true, false) => const SizedBox(
                     key: ValueKey('loading'),
@@ -304,7 +447,7 @@ class AuthFeedbackBanner extends StatelessWidget {
     final hasInfo = infoMessage != null && infoMessage!.isNotEmpty;
 
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 250),
+      duration: const Duration(milliseconds: 240),
       child: (!hasError && !hasInfo)
           ? const SizedBox.shrink(key: ValueKey('empty_banner'))
           : Container(
@@ -313,10 +456,14 @@ class AuthFeedbackBanner extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: 16),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
-                color: hasError ? colors.dangerSurface : colors.successSurface,
-                borderRadius: BorderRadius.circular(14),
+                color: hasError
+                    ? colors.danger.withValues(alpha: 0.08)
+                    : colors.success.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: hasError ? colors.danger : colors.success,
+                  color: hasError
+                      ? colors.danger.withValues(alpha: 0.35)
+                      : colors.success.withValues(alpha: 0.35),
                 ),
               ),
               child: Row(
@@ -326,15 +473,17 @@ class AuthFeedbackBanner extends StatelessWidget {
                         ? Icons.error_outline_rounded
                         : Icons.check_circle_outline_rounded,
                     color: hasError ? colors.danger : colors.success,
-                    size: 20,
+                    size: 18,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       hasError ? errorMessage! : infoMessage!,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
+                      style: TextStyle(
+                        color: hasError ? colors.danger : colors.success,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],

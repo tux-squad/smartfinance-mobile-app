@@ -186,8 +186,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Trigger validation error on empty submit
-      await tester.tap(find.byKey(const ValueKey('signin_submit_button')));
+      final submitButton = find.byKey(const ValueKey('signin_submit_button'));
+      await tester.ensureVisible(submitButton);
+      await tester.tap(submitButton);
       await tester.pumpAndSettle();
       expect(find.text('Please enter a valid email address.'), findsOneWidget);
 
@@ -200,7 +201,8 @@ void main() {
         find.byKey(const ValueKey('signin_password_field')),
         'Password123!',
       );
-      await tester.tap(find.byKey(const ValueKey('signin_submit_button')));
+      await tester.ensureVisible(submitButton);
+      await tester.tap(submitButton);
       await tester.pumpAndSettle();
 
       expect(find.text('Vehicle Catalog'), findsNWidgets(2));

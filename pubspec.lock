@@ -57,6 +57,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.19.1"
+  constellation_particles:
+    dependency: "direct main"
+    description:
+      name: constellation_particles
+      sha256: d12f07f6ef08b76d15089db6bfa4705b475502519241abdccdab82266aa80ecd
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.1.0"
   crypto:
     dependency: transitive
     description:
