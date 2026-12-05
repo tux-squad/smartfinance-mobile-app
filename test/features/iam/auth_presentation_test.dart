@@ -205,7 +205,7 @@ void main() {
       await tester.tap(submitButton);
       await tester.pumpAndSettle();
 
-      expect(find.text('Vehicle Catalog'), findsNWidgets(2));
+      expect(find.text('Vehicle Catalog'), findsOneWidget);
     });
 
     testWidgets(
@@ -278,7 +278,7 @@ void main() {
       await tester.tap(completeButton);
       await tester.pumpAndSettle();
 
-      expect(find.text('Vehicle Catalog'), findsNWidgets(2));
+      expect(find.text('Vehicle Catalog'), findsOneWidget);
     });
 
     testWidgets('Language toggle pill switches SignInPage between EN and ES', (
