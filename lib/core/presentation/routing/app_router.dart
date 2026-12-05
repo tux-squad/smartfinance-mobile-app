@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../features/catalog/presentation/pages/catalog_page.dart';
+import '../../../features/catalog/presentation/pages/vehicle_comparison_page.dart';
+import '../../../features/catalog/presentation/pages/vehicle_detail_page.dart';
 import '../../../features/iam/presentation/pages/forgot_password_page.dart';
 import '../../../features/iam/presentation/pages/register_onboarding_page.dart';
 import '../../../features/iam/presentation/pages/sign_in_page.dart';
@@ -52,12 +55,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/catalog',
-                builder: (context, state) => const _PlaceholderSection(
-                  title: 'Vehicle Catalog',
-                  subtitle:
-                      'Explore vehicles, compare specs, and view projections.',
-                  icon: Icons.directions_car_outlined,
-                ),
+                builder: (context, state) => const CatalogPage(),
+                routes: [
+                  GoRoute(
+                    path: 'compare',
+                    builder: (context, state) => const VehicleComparisonPage(),
+                  ),
+                  GoRoute(
+                    path: ':vehicleId',
+                    builder: (context, state) => VehicleDetailPage(
+                      vehicleId: state.pathParameters['vehicleId'] ?? '',
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
