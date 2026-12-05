@@ -77,6 +77,8 @@ class TestDriveDto {
     required this.scheduledDateTime,
     required this.status,
     this.notes,
+    this.reminderConsent = false,
+    this.reminderSent = false,
   });
 
   final String id;
@@ -86,6 +88,8 @@ class TestDriveDto {
   final String scheduledDateTime;
   final String status;
   final String? notes;
+  final bool reminderConsent;
+  final bool reminderSent;
 
   factory TestDriveDto.fromJson(Map<String, dynamic> json) {
     return switch (json) {
@@ -105,6 +109,8 @@ class TestDriveDto {
           scheduledDateTime: scheduledDateTime,
           status: status,
           notes: json['notes'] as String?,
+          reminderConsent: json['reminderConsent'] as bool? ?? false,
+          reminderSent: json['reminderSent'] as bool? ?? false,
         ),
       _ => throw const FormatException('Invalid TestDriveResource JSON'),
     };
@@ -118,6 +124,8 @@ class TestDriveDto {
         scheduledDateTime: DateTime.parse(scheduledDateTime),
         status: status,
         notes: notes,
+        reminderConsent: reminderConsent,
+        reminderSent: reminderSent,
       );
 }
 

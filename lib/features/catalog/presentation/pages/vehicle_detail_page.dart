@@ -3,8 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/domain/result/result.dart';
 import '../../../../core/presentation/widgets/sf_page_header.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../crm/domain/entities/crm_entities.dart';
+import '../../../financing/presentation/providers/financing_providers.dart';
+import '../../../profiles/presentation/providers/profile_providers.dart';
 import '../../../projections/domain/entities/depreciation_entities.dart';
 import '../../domain/entities/vehicle.dart';
 import '../../domain/value_objects/catalog_value_objects.dart';
@@ -76,17 +80,17 @@ class VehicleDetailPage extends ConsumerWidget {
   }
 }
 
-class _DetailBody extends StatefulWidget {
+class _DetailBody extends ConsumerStatefulWidget {
   const _DetailBody({required this.vehicle, required this.depreciation});
 
   final Vehicle vehicle;
   final VehicleDepreciationSummary? depreciation;
 
   @override
-  State<_DetailBody> createState() => _DetailBodyState();
+  ConsumerState<_DetailBody> createState() => _DetailBodyState();
 }
 
-class _DetailBodyState extends State<_DetailBody> {
+class _DetailBodyState extends ConsumerState<_DetailBody> {
   int _activeImageIndex = 0;
 
   List<String> get _galleryUrls {
@@ -164,7 +168,184 @@ class _DetailBodyState extends State<_DetailBody> {
             label: const Text('Simulate Financing'),
           ),
         ),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 50,
+          child: OutlinedButton.icon(
+            onPressed: () => _openContactDealershipSheet(context, vehicle),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.brandPrimary,
+              backgroundColor: AppColors.surface0,
+              side: const BorderSide(color: AppColors.surface200),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              textStyle: const TextStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            icon: const Icon(Icons.storefront_outlined, size: 20),
+            label: const Text('Contact Dealership'),
+          ),
+        ),
       ],
+    );
+  }
+
+  Future<void> _openContactDealershipSheet(
+    BuildContext context,
+    Vehicle vehicle,
+  ) async {
+    final profile = ref.read(profileControllerProvider).profile;
+    final nameCtrl = TextEditingController(
+      text: profile?.fullLegalNames ?? '',
+    );
+    final emailCtrl = TextEditingController(text: profile?.email ?? '');
+    final phoneCtrl = TextEditingController(
+      text: profile != null
+          ? '${profile.phoneCountryCode}${profile.mobilePhone}'
+          : '',
+    );
+    var isSending = false;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface0,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (ctx, setModalState) {
+            return SafeArea(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  14,
+                  16,
+                  16 + MediaQuery.of(ctx).viewInsets.bottom,
+                ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: AppColors.surface200,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      const Text(
+                        'Contact Dealership',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.brandNavy,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Send an inquiry for ${vehicle.displayName}',
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: AppColors.surface700,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      TextField(
+                        controller: nameCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'Full Name',
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: emailCtrl,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: const InputDecoration(labelText: 'Email'),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: phoneCtrl,
+                        keyboardType: TextInputType.phone,
+                        decoration: const InputDecoration(labelText: 'Phone'),
+                      ),
+                      const SizedBox(height: 18),
+                      SizedBox(
+                        height: 50,
+                        child: FilledButton(
+                          onPressed: isSending
+                              ? null
+                              : () async {
+                                  setModalState(() => isSending = true);
+                                  final res = await ref
+                                      .read(createProspectUseCaseProvider)
+                                      .call(
+                                        CreateProspectCommand(
+                                          fullName: nameCtrl.text,
+                                          email: emailCtrl.text,
+                                          phone: phoneCtrl.text,
+                                          interestedVehicleId: vehicle.id,
+                                        ),
+                                      );
+                                  if (!ctx.mounted) return;
+                                  setModalState(() => isSending = false);
+                                  switch (res) {
+                                    case Success<Prospect>():
+                                      Navigator.of(sheetCtx).pop();
+                                      if (context.mounted) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              'Inquiry sent to dealership!',
+                                            ),
+                                            behavior: SnackBarBehavior.floating,
+                                            backgroundColor:
+                                                AppColors.brandNavy,
+                                          ),
+                                        );
+                                      }
+                                    case Err<Prospect>(:final failure):
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(failure.message),
+                                          behavior: SnackBarBehavior.floating,
+                                          backgroundColor: AppColors.red,
+                                        ),
+                                      );
+                                  }
+                                },
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.brandPrimary,
+                            foregroundColor: AppColors.surface0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          child: Text(
+                            isSending ? 'Sending...' : 'Send Inquiry',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

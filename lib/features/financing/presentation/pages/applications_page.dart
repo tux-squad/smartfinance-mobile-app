@@ -427,6 +427,7 @@ class _ApplicationsPageState extends ConsumerState<ApplicationsPage>
     var selectedDealershipId = state.dealerships.first.id;
     var selectedDate = DateTime.now().add(const Duration(days: 1));
     DateTime? selectedSlot;
+    var reminderConsent = true;
     final notesCtrl = TextEditingController();
 
     await ref.read(applicationsControllerProvider.notifier).loadSuggestedSlots(
@@ -662,7 +663,30 @@ class _ApplicationsPageState extends ConsumerState<ApplicationsPage>
                           labelText: 'Notes (optional)',
                         ),
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 8),
+                      SwitchListTile.adaptive(
+                        contentPadding: EdgeInsets.zero,
+                        value: reminderConsent,
+                        activeTrackColor: AppColors.brandPrimary,
+                        title: const Text(
+                          'Send reminder before appointment',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.brandNavy,
+                          ),
+                        ),
+                        subtitle: const Text(
+                          'Receive an email/push notification prior to your slot',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: AppColors.surface700,
+                          ),
+                        ),
+                        onChanged: (val) =>
+                            setModalState(() => reminderConsent = val),
+                      ),
+                      const SizedBox(height: 12),
                       SizedBox(
                         height: 50,
                         child: FilledButton(
@@ -677,6 +701,7 @@ class _ApplicationsPageState extends ConsumerState<ApplicationsPage>
                                         dealershipId: selectedDealershipId,
                                         scheduledDateTime: selectedSlot!,
                                         notes: notesCtrl.text,
+                                        reminderConsent: reminderConsent,
                                       );
                                   if (ok && sheetCtx.mounted) {
                                     Navigator.of(sheetCtx).pop();

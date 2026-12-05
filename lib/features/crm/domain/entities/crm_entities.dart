@@ -51,6 +51,8 @@ class TestDrive extends Equatable {
     required this.scheduledDateTime,
     required this.status,
     this.notes,
+    this.reminderConsent = false,
+    this.reminderSent = false,
   });
 
   final String id;
@@ -60,6 +62,8 @@ class TestDrive extends Equatable {
   final DateTime scheduledDateTime;
   final String status;
   final String? notes;
+  final bool reminderConsent;
+  final bool reminderSent;
 
   @override
   List<Object?> get props => [
@@ -70,6 +74,8 @@ class TestDrive extends Equatable {
         scheduledDateTime,
         status,
         notes,
+        reminderConsent,
+        reminderSent,
       ];
 }
 

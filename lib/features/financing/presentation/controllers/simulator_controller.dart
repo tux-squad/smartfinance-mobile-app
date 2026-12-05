@@ -19,6 +19,8 @@ class SimulatorState extends Equatable {
     this.isSimulating = false,
     this.isLoadingOffers = false,
     this.isApplying = false,
+    this.isUpdatingConsent = false,
+    this.contactConsent = false,
     this.vehicles = const [],
     this.financialEntities = const [],
     this.savedSimulations = const [],
@@ -45,6 +47,8 @@ class SimulatorState extends Equatable {
   final bool isSimulating;
   final bool isLoadingOffers;
   final bool isApplying;
+  final bool isUpdatingConsent;
+  final bool contactConsent;
   final List<Vehicle> vehicles;
   final List<FinancialEntity> financialEntities;
   final List<CreditSimulation> savedSimulations;
@@ -71,6 +75,8 @@ class SimulatorState extends Equatable {
     bool? isSimulating,
     bool? isLoadingOffers,
     bool? isApplying,
+    bool? isUpdatingConsent,
+    bool? contactConsent,
     List<Vehicle>? vehicles,
     List<FinancialEntity>? financialEntities,
     List<CreditSimulation>? savedSimulations,
@@ -102,6 +108,8 @@ class SimulatorState extends Equatable {
       isSimulating: isSimulating ?? this.isSimulating,
       isLoadingOffers: isLoadingOffers ?? this.isLoadingOffers,
       isApplying: isApplying ?? this.isApplying,
+      isUpdatingConsent: isUpdatingConsent ?? this.isUpdatingConsent,
+      contactConsent: contactConsent ?? this.contactConsent,
       vehicles: vehicles ?? this.vehicles,
       financialEntities: financialEntities ?? this.financialEntities,
       savedSimulations: savedSimulations ?? this.savedSimulations,
@@ -138,6 +146,8 @@ class SimulatorState extends Equatable {
         isSimulating,
         isLoadingOffers,
         isApplying,
+        isUpdatingConsent,
+        contactConsent,
         vehicles,
         financialEntities,
         savedSimulations,
@@ -485,6 +495,39 @@ class SimulatorController extends Notifier<SimulatorState> {
           errorMessage: failure.message,
         );
         return false;
+    }
+  }
+
+  Future<void> toggleContactConsent(bool consent) async {
+    final sim = state.activeSimulation;
+    if (sim == null) return;
+
+    state = state.copyWith(
+      isUpdatingConsent: true,
+      clearError: true,
+      clearInfo: true,
+    );
+
+    final result =
+        await ref.read(updateSimulationContactConsentUseCaseProvider).call(
+              simulationId: sim.id,
+              consent: consent,
+            );
+
+    switch (result) {
+      case Success<bool>(:final value):
+        state = state.copyWith(
+          isUpdatingConsent: false,
+          contactConsent: value,
+          infoMessage: value
+              ? 'Dealership contact consent enabled.'
+              : 'Dealership contact consent disabled.',
+        );
+      case Err<bool>(:final failure):
+        state = state.copyWith(
+          isUpdatingConsent: false,
+          errorMessage: failure.message,
+        );
     }
   }
 }
