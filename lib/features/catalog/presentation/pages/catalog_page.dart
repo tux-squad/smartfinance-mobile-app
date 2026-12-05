@@ -197,8 +197,8 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                     key: const ValueKey('open_compare_button'),
                     onPressed: () => context.push('/catalog/compare'),
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary50,
-                      foregroundColor: AppColors.brandPrimary,
+                      backgroundColor: AppColors.brandPrimary,
+                      foregroundColor: AppColors.surface0,
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       minimumSize: const Size(0, 36),
                     ),
@@ -332,7 +332,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 104),
       itemCount: state.vehicles.length + (state.hasMore ? 1 : 0),
       itemBuilder: (context, index) {
         if (index == state.vehicles.length) {
