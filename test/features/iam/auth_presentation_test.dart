@@ -280,5 +280,26 @@ void main() {
 
       expect(find.text('Vehicle Catalog'), findsNWidgets(2));
     });
+
+    testWidgets('Language toggle pill switches SignInPage between EN and ES', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            iamRepositoryProvider.overrideWithValue(_FakeIamRepository()),
+            profilesRepositoryProvider
+                .overrideWithValue(_FakeProfilesRepository()),
+          ],
+          child: const SmartFinanceApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Welcome back'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('lang_toggle_es')));
+      await tester.pumpAndSettle();
+      expect(find.text('Bienvenido de nuevo'), findsOneWidget);
+    });
   });
 }
