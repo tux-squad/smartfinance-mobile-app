@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../features/catalog/presentation/pages/catalog_page.dart';
 import '../../../features/catalog/presentation/pages/vehicle_comparison_page.dart';
 import '../../../features/catalog/presentation/pages/vehicle_detail_page.dart';
+import '../../../features/financing/presentation/pages/applications_page.dart';
 import '../../../features/financing/presentation/pages/simulator_page.dart';
 import '../../../features/iam/presentation/pages/forgot_password_page.dart';
 import '../../../features/iam/presentation/pages/register_onboarding_page.dart';
@@ -97,12 +98,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/applications',
-                builder: (context, state) => const _PlaceholderSection(
-                  title: 'Applications',
-                  subtitle:
-                      'Track your credit applications and test drive bookings.',
-                  icon: Icons.assignment_outlined,
-                ),
+                builder: (context, state) => const ApplicationsPage(),
               ),
             ],
           ),

@@ -5,6 +5,10 @@ import '../../../analytics/application/use_cases/analytics_use_cases.dart';
 import '../../../analytics/domain/repositories/analytics_repository.dart';
 import '../../../analytics/infrastructure/datasources/analytics_remote_datasource.dart';
 import '../../../analytics/infrastructure/repositories/analytics_repository_impl.dart';
+import '../../../crm/application/use_cases/crm_use_cases.dart';
+import '../../../crm/domain/repositories/crm_repository.dart';
+import '../../../crm/infrastructure/datasources/crm_remote_datasource.dart';
+import '../../../crm/infrastructure/repositories/crm_repository_impl.dart';
 import '../../../partners/application/use_cases/partners_use_cases.dart';
 import '../../../partners/domain/repositories/partners_repository.dart';
 import '../../../partners/infrastructure/datasources/partners_remote_datasource.dart';
@@ -14,6 +18,7 @@ import '../../application/use_cases/simulation_use_cases.dart';
 import '../../domain/repositories/financing_repository.dart';
 import '../../infrastructure/datasources/financing_remote_datasource.dart';
 import '../../infrastructure/repositories/financing_repository_impl.dart';
+import '../controllers/applications_controller.dart';
 import '../controllers/simulator_controller.dart';
 
 final financingRemoteDataSourceProvider = Provider<FinancingRemoteDataSource>(
@@ -108,4 +113,67 @@ final getExchangeRateUseCaseProvider = Provider<GetExchangeRateUseCase>(
 final simulatorControllerProvider =
     NotifierProvider<SimulatorController, SimulatorState>(
   SimulatorController.new,
+);
+
+final getMyCreditApplicationsUseCaseProvider =
+    Provider<GetMyCreditApplicationsUseCase>(
+  (ref) => GetMyCreditApplicationsUseCase(
+    repository: ref.watch(financingRepositoryProvider),
+  ),
+);
+
+final submitCreditApplicationUseCaseProvider =
+    Provider<SubmitCreditApplicationUseCase>(
+  (ref) => SubmitCreditApplicationUseCase(
+    repository: ref.watch(financingRepositoryProvider),
+    eventBus: ref.watch(domainEventBusProvider),
+  ),
+);
+
+final getDealershipsUseCaseProvider = Provider<GetDealershipsUseCase>(
+  (ref) => GetDealershipsUseCase(
+    repository: ref.watch(partnersRepositoryProvider),
+  ),
+);
+
+final crmRemoteDataSourceProvider = Provider<CrmRemoteDataSource>(
+  (ref) => CrmRemoteDataSource(apiClient: ref.watch(apiClientProvider)),
+);
+
+final crmRepositoryProvider = Provider<CrmRepository>(
+  (ref) => CrmRepositoryImpl(
+    remoteDataSource: ref.watch(crmRemoteDataSourceProvider),
+  ),
+);
+
+final getMyTestDrivesUseCaseProvider = Provider<GetMyTestDrivesUseCase>(
+  (ref) => GetMyTestDrivesUseCase(
+    repository: ref.watch(crmRepositoryProvider),
+  ),
+);
+
+final getSuggestedTestDriveSlotsUseCaseProvider =
+    Provider<GetSuggestedTestDriveSlotsUseCase>(
+  (ref) => GetSuggestedTestDriveSlotsUseCase(
+    repository: ref.watch(crmRepositoryProvider),
+  ),
+);
+
+final scheduleTestDriveUseCaseProvider = Provider<ScheduleTestDriveUseCase>(
+  (ref) => ScheduleTestDriveUseCase(
+    repository: ref.watch(crmRepositoryProvider),
+    eventBus: ref.watch(domainEventBusProvider),
+  ),
+);
+
+final cancelTestDriveUseCaseProvider = Provider<CancelTestDriveUseCase>(
+  (ref) => CancelTestDriveUseCase(
+    repository: ref.watch(crmRepositoryProvider),
+    eventBus: ref.watch(domainEventBusProvider),
+  ),
+);
+
+final applicationsControllerProvider =
+    NotifierProvider<ApplicationsController, ApplicationsState>(
+  ApplicationsController.new,
 );
