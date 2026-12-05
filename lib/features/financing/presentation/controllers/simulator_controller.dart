@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/domain/result/result.dart';
 import '../../../../core/infrastructure/network/paginated_response.dart';
+import '../../../analytics/domain/entities/analytics_entities.dart';
 import '../../../catalog/domain/entities/vehicle.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../../iam/presentation/providers/iam_providers.dart';
@@ -26,6 +27,7 @@ class SimulatorState extends Equatable {
     this.quickEstimate,
     this.activeSimulation,
     this.multiBankOffers = const [],
+    this.exchangeRate,
     this.vehiclePrice = 24500,
     this.currency = 'USD',
     this.downPaymentPercentage = 20,
@@ -51,6 +53,7 @@ class SimulatorState extends Equatable {
   final InstallmentEstimate? quickEstimate;
   final CreditSimulation? activeSimulation;
   final List<MultiBankOffer> multiBankOffers;
+  final ExchangeRate? exchangeRate;
   final double vehiclePrice;
   final String currency;
   final double downPaymentPercentage;
@@ -79,6 +82,7 @@ class SimulatorState extends Equatable {
     CreditSimulation? activeSimulation,
     bool clearActiveSimulation = false,
     List<MultiBankOffer>? multiBankOffers,
+    ExchangeRate? exchangeRate,
     double? vehiclePrice,
     String? currency,
     double? downPaymentPercentage,
@@ -111,6 +115,7 @@ class SimulatorState extends Equatable {
           ? null
           : (activeSimulation ?? this.activeSimulation),
       multiBankOffers: multiBankOffers ?? this.multiBankOffers,
+      exchangeRate: exchangeRate ?? this.exchangeRate,
       vehiclePrice: vehiclePrice ?? this.vehiclePrice,
       currency: currency ?? this.currency,
       downPaymentPercentage:
@@ -141,6 +146,7 @@ class SimulatorState extends Equatable {
         quickEstimate,
         activeSimulation,
         multiBankOffers,
+        exchangeRate,
         vehiclePrice,
         currency,
         downPaymentPercentage,
@@ -166,11 +172,18 @@ class SimulatorController extends Notifier<SimulatorState> {
     final vehiclesFuture = ref.read(searchVehiclesUseCaseProvider).call(size: 30);
     final banksFuture = ref.read(getFinancialEntitiesUseCaseProvider).call();
     final simsFuture = ref.read(getSimulationsUseCaseProvider).call(size: 20);
+    final fxFuture = ref.read(getExchangeRateUseCaseProvider).call();
 
-    final results = await Future.wait([vehiclesFuture, banksFuture, simsFuture]);
+    final results = await Future.wait([
+      vehiclesFuture,
+      banksFuture,
+      simsFuture,
+      fxFuture,
+    ]);
     final vehiclesRes = results[0] as Result<PaginatedResponse<Vehicle>>;
     final banksRes = results[1] as Result<List<FinancialEntity>>;
     final simsRes = results[2] as Result<PaginatedResponse<CreditSimulation>>;
+    final fxRes = results[3] as Result<ExchangeRate>;
 
     final vehicles = switch (vehiclesRes) {
       Success<PaginatedResponse<Vehicle>>(:final value) => value.content,
@@ -184,6 +197,10 @@ class SimulatorController extends Notifier<SimulatorState> {
       Success<PaginatedResponse<CreditSimulation>>(:final value) =>
         value.content,
       Err<PaginatedResponse<CreditSimulation>>() => <CreditSimulation>[],
+    };
+    final fxRate = switch (fxRes) {
+      Success<ExchangeRate>(:final value) => value,
+      Err<ExchangeRate>() => state.exchangeRate,
     };
 
     Vehicle? matchedVehicle = state.selectedVehicle;
@@ -204,6 +221,7 @@ class SimulatorController extends Notifier<SimulatorState> {
       vehicles: vehicles,
       financialEntities: banks,
       savedSimulations: simulations,
+      exchangeRate: fxRate,
       selectedVehicle: matchedVehicle,
       selectedBank: selectedBank,
       vehiclePrice: matchedVehicle?.priceAmount ?? state.vehiclePrice,
@@ -237,6 +255,25 @@ class SimulatorController extends Notifier<SimulatorState> {
     final bankTea = _extractTea(bank, state.currency);
     state = state.copyWith(
       selectedBank: bank,
+      annualEffectiveRate: bankTea ?? state.annualEffectiveRate,
+      clearError: true,
+      clearInfo: true,
+    );
+    await estimateInstallment();
+  }
+
+  Future<void> toggleCurrency(String targetCurrency) async {
+    final normalized = targetCurrency.toUpperCase();
+    if (normalized == state.currency.toUpperCase()) return;
+    final rate = state.exchangeRate?.effectiveRate ?? 3.75;
+    final convertedPrice = normalized == 'PEN'
+        ? state.vehiclePrice * rate
+        : state.vehiclePrice / rate;
+    final bankTea = _extractTea(state.selectedBank, normalized);
+
+    state = state.copyWith(
+      currency: normalized,
+      vehiclePrice: double.parse(convertedPrice.toStringAsFixed(0)),
       annualEffectiveRate: bankTea ?? state.annualEffectiveRate,
       clearError: true,
       clearInfo: true,
