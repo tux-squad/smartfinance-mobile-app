@@ -84,3 +84,12 @@ jobs:
           files: |
             release-artifacts/*.apk
             release-artifacts/*.apk.sha256
+
+      - name: Distribute APK to Firebase App Distribution
+        uses: wzieba/Firebase-Distribution-Github-Action@v1
+        with:
+          appId: ${{ secrets.FIREBASE_APP_ID }}
+          serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          groups: testers
+          file: release-artifacts/smartfinance-drive-${{ steps.version.outputs.version }}.apk
+          releaseNotes: SmartFinance Drive v${{ steps.version.outputs.version }}
