@@ -4,8 +4,7 @@ import '../dtos/iam_dtos.dart';
 
 /// Remote REST datasource for the IAM Bounded Context.
 class IamRemoteDataSource {
-  const IamRemoteDataSource({required ApiClient apiClient})
-      : _apiClient = apiClient;
+  const IamRemoteDataSource({required this._apiClient});
 
   final ApiClient _apiClient;
 

@@ -9,10 +9,9 @@ import '../dtos/iam_dtos.dart';
 /// Concrete implementation of [IamRepository] backed by REST and [TokenStorage].
 class IamRepositoryImpl implements IamRepository {
   const IamRepositoryImpl({
-    required IamRemoteDataSource remoteDataSource,
-    required TokenStorage tokenStorage,
-  })  : _remoteDataSource = remoteDataSource,
-        _tokenStorage = tokenStorage;
+    required this._remoteDataSource,
+    required this._tokenStorage,
+  });
 
   final IamRemoteDataSource _remoteDataSource;
   final TokenStorage _tokenStorage;

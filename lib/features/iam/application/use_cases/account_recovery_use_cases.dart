@@ -6,8 +6,7 @@ import '../../domain/value_objects/iam_value_objects.dart';
 
 /// Requests a password recovery email for the given buyer username.
 class RequestPasswordRecoveryUseCase {
-  const RequestPasswordRecoveryUseCase({required IamRepository repository})
-      : _repository = repository;
+  const RequestPasswordRecoveryUseCase({required this._repository});
 
   final IamRepository _repository;
 
@@ -22,8 +21,7 @@ class RequestPasswordRecoveryUseCase {
 
 /// Resets a buyer password using a recovery token and validated new password.
 class ResetPasswordUseCase {
-  const ResetPasswordUseCase({required IamRepository repository})
-      : _repository = repository;
+  const ResetPasswordUseCase({required this._repository});
 
   final IamRepository _repository;
 
@@ -50,8 +48,7 @@ class ResetPasswordUseCase {
 
 /// Retrieves an IAM user account by numeric identifier.
 class GetUserAccountUseCase {
-  const GetUserAccountUseCase({required IamRepository repository})
-      : _repository = repository;
+  const GetUserAccountUseCase({required this._repository});
 
   final IamRepository _repository;
 

@@ -8,8 +8,7 @@ import '../../domain/value_objects/iam_value_objects.dart';
 
 /// Dispatches a 6-digit email verification OTP without creating a user row.
 class SendEmailVerificationUseCase {
-  const SendEmailVerificationUseCase({required IamRepository repository})
-      : _repository = repository;
+  const SendEmailVerificationUseCase({required this._repository});
 
   final IamRepository _repository;
 
@@ -24,8 +23,7 @@ class SendEmailVerificationUseCase {
 
 /// Verifies the 6-digit email OTP and obtains verification + onboarding tokens.
 class VerifyEmailOtpUseCase {
-  const VerifyEmailOtpUseCase({required IamRepository repository})
-      : _repository = repository;
+  const VerifyEmailOtpUseCase({required this._repository});
 
   final IamRepository _repository;
 
@@ -52,10 +50,9 @@ class VerifyEmailOtpUseCase {
 /// Executes atomic buyer onboarding and publishes domain events upon success.
 class CompleteBuyerOnboardingUseCase {
   const CompleteBuyerOnboardingUseCase({
-    required IamRepository repository,
-    required DomainEventBus eventBus,
-  })  : _repository = repository,
-        _eventBus = eventBus;
+    required this._repository,
+    required this._eventBus,
+  });
 
   final IamRepository _repository;
   final DomainEventBus _eventBus;
@@ -146,8 +143,7 @@ class CompleteBuyerOnboardingUseCase {
 
 /// Verifies a Firebase phone ID token with the IAM backend.
 class VerifyFirebasePhoneUseCase {
-  const VerifyFirebasePhoneUseCase({required IamRepository repository})
-      : _repository = repository;
+  const VerifyFirebasePhoneUseCase({required this._repository});
 
   final IamRepository _repository;
 
