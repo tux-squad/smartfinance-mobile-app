@@ -149,7 +149,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Toyota Corolla'), findsOneWidget);
-      expect(find.text('Verified'), findsOneWidget);
+      expect(find.text('Verified · 0 km'), findsOneWidget);
 
       await tester.scrollUntilVisible(
         find.text('Mazda CX-5'),

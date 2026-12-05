@@ -18,7 +18,7 @@ class SfNavItem {
   final String label;
 }
 
-/// Floating light-surface navigation dock aligned with SmartFinance Drive tokens.
+/// Minimalist edge-to-edge bottom navigation bar aligned with SmartFinance Drive.
 class SfFloatingNavBar extends StatelessWidget {
   const SfFloatingNavBar({
     required this.items,
@@ -37,74 +37,31 @@ class SfFloatingNavBar extends StatelessWidget {
 
     final safeIndex = selectedIndex.clamp(0, items.length - 1);
 
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-        child: RepaintBoundary(
-          child: Container(
-            height: 64,
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: AppColors.surface0,
-              borderRadius: BorderRadius.circular(28),
-              border: Border.all(
-                color: AppColors.surface200,
-                width: 1,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.brandNavy.withAlpha(22),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.surface0,
+        border: Border(
+          top: BorderSide(color: AppColors.surface200, width: 1),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 62,
+          child: Row(
+            children: [
+              for (var i = 0; i < items.length; i++)
+                Expanded(
+                  child: _MinimalNavSlot(
+                    item: items[i],
+                    selected: i == safeIndex,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      onDestinationSelected(i);
+                    },
+                  ),
                 ),
-              ],
-            ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final slotWidth = constraints.maxWidth / items.length;
-                return Stack(
-                  children: [
-                    AnimatedPositioned(
-                      duration: const Duration(milliseconds: 280),
-                      curve: Curves.easeOutCubic,
-                      left: safeIndex * slotWidth,
-                      top: 0,
-                      bottom: 0,
-                      width: slotWidth,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: AppColors.brandPrimary,
-                          borderRadius: BorderRadius.circular(22),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.brandPrimary.withAlpha(56),
-                              blurRadius: 10,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Row(
-                      children: [
-                        for (var i = 0; i < items.length; i++)
-                          Expanded(
-                            child: _FloatingNavSlot(
-                              item: items[i],
-                              selected: i == safeIndex,
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                onDestinationSelected(i);
-                              },
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
-                );
-              },
-            ),
+            ],
           ),
         ),
       ),
@@ -112,8 +69,8 @@ class SfFloatingNavBar extends StatelessWidget {
   }
 }
 
-class _FloatingNavSlot extends StatefulWidget {
-  const _FloatingNavSlot({
+class _MinimalNavSlot extends StatelessWidget {
+  const _MinimalNavSlot({
     required this.item,
     required this.selected,
     required this.onTap,
@@ -124,70 +81,45 @@ class _FloatingNavSlot extends StatefulWidget {
   final VoidCallback onTap;
 
   @override
-  State<_FloatingNavSlot> createState() => _FloatingNavSlotState();
-}
-
-class _FloatingNavSlotState extends State<_FloatingNavSlot> {
-  bool _pressed = false;
-
-  @override
   Widget build(BuildContext context) {
-    final selected = widget.selected;
-    final color = selected ? AppColors.surface0 : AppColors.surface700;
+    final color = selected ? AppColors.brandPrimary : const Color(0xFF64748B);
 
     return GestureDetector(
-      key: widget.item.key,
+      key: item.key,
       behavior: HitTestBehavior.opaque,
-      onTapDown: (_) => setState(() => _pressed = true),
-      onTapUp: (_) => setState(() => _pressed = false),
-      onTapCancel: () => setState(() => _pressed = false),
-      onTap: widget.onTap,
-      child: AnimatedScale(
-        scale: _pressed ? 0.92 : 1.0,
-        duration: const Duration(milliseconds: 140),
-        curve: Curves.easeOutCubic,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedScale(
-              scale: selected ? 1.08 : 1.0,
-              duration: const Duration(milliseconds: 240),
-              curve: Curves.easeOutBack,
-              child: Icon(
-                selected ? widget.item.selectedIcon : widget.item.icon,
-                size: 20,
-                color: color,
-              ),
+      onTap: onTap,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            width: selected ? 20 : 0,
+            height: 2.5,
+            margin: const EdgeInsets.only(bottom: 5),
+            decoration: BoxDecoration(
+              color: AppColors.brandPrimary,
+              borderRadius: BorderRadius.circular(2),
             ),
-            ClipRect(
-              child: AnimatedAlign(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutCubic,
-                alignment: Alignment.topCenter,
-                heightFactor: selected ? 1.0 : 0.0,
-                child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 180),
-                  curve: Curves.easeOut,
-                  opacity: selected ? 1.0 : 0.0,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 2, left: 4, right: 4),
-                    child: Text(
-                      widget.item.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.surface0,
-                        letterSpacing: -0.1,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+          ),
+          Icon(
+            selected ? item.selectedIcon : item.icon,
+            size: 22,
+            color: color,
+          ),
+          const SizedBox(height: 3),
+          Text(
+            item.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: color,
+              letterSpacing: -0.1,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

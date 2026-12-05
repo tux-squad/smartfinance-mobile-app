@@ -36,7 +36,7 @@ class VehicleComparisonPage extends ConsumerWidget {
                 },
                 child: const Text(
                   'Clear',
-                  style: TextStyle(color: AppColors.surface0),
+                  style: TextStyle(color: AppColors.brandPrimary),
                 ),
               ),
             ],
