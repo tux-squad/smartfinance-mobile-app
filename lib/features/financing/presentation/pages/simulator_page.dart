@@ -166,6 +166,8 @@ class _SimulatorPageState extends ConsumerState<SimulatorPage> {
     if (state.vehicles.isEmpty) return;
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
       backgroundColor: AppColors.surface0,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -215,8 +217,13 @@ class _SimulatorPageState extends ConsumerState<SimulatorPage> {
                       ).format(vehicle.priceAmount);
                       return ListTile(
                         contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
+                          horizontal: 4,
+                          vertical: 4,
+                        ),
+                        leading: _VehicleThumbnail(
+                          imageUrl: vehicle.images.isNotEmpty
+                              ? vehicle.images.first
+                              : vehicle.imagePath,
                         ),
                         title: Text(
                           vehicle.displayName,
@@ -264,6 +271,8 @@ class _SimulatorPageState extends ConsumerState<SimulatorPage> {
     if (state.financialEntities.isEmpty) return;
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
       backgroundColor: AppColors.surface0,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -312,8 +321,21 @@ class _SimulatorPageState extends ConsumerState<SimulatorPage> {
                           : 'RUC ${bank.ruc}';
                       return ListTile(
                         contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
+                          horizontal: 4,
+                          vertical: 4,
+                        ),
+                        leading: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary50,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(
+                            Icons.account_balance_outlined,
+                            size: 20,
+                            color: AppColors.brandPrimary,
+                          ),
                         ),
                         title: Text(
                           bank.name,
@@ -360,6 +382,8 @@ class _SimulatorPageState extends ConsumerState<SimulatorPage> {
   ) async {
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
       backgroundColor: AppColors.surface0,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -694,9 +718,43 @@ class _ConfigurationCard extends ConsumerWidget {
         children: [
           _SelectorTile(
             icon: Icons.directions_car_outlined,
+            leading: state.selectedVehicle == null
+                ? null
+                : _VehicleThumbnail(
+                    imageUrl: state.selectedVehicle!.images.isNotEmpty
+                        ? state.selectedVehicle!.images.first
+                        : state.selectedVehicle!.imagePath,
+                    width: 52,
+                    height: 38,
+                  ),
             label: 'Vehicle',
             value: state.selectedVehicle?.displayName ?? 'Select a vehicle',
             onTap: onPickVehicle,
+          ),
+          const Divider(height: 20, color: AppColors.surface100),
+          Row(
+            children: [
+              const Text(
+                'Vehicle Price',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.brandNavy,
+                ),
+              ),
+              const Spacer(),
+              _InlineNumericPill(
+                value: state.vehiclePrice,
+                prefix: '${state.currency} ',
+                decimals: 0,
+                min: 1000,
+                max: 500000,
+                onSubmitted: (v) {
+                  controller.updateParameters(vehiclePrice: v);
+                  controller.estimateInstallment();
+                },
+              ),
+            ],
           ),
           const Divider(height: 20, color: AppColors.surface100),
           _SelectorTile(
@@ -708,8 +766,9 @@ class _ConfigurationCard extends ConsumerWidget {
           const Divider(height: 20, color: AppColors.surface100),
           _SliderRow(
             label: 'Down Payment',
-            valueLabel: '${state.downPaymentPercentage.toStringAsFixed(0)}%',
             value: state.downPaymentPercentage,
+            suffix: '%',
+            decimals: 0,
             min: 0,
             max: 70,
             divisions: 14,
@@ -717,12 +776,18 @@ class _ConfigurationCard extends ConsumerWidget {
               downPaymentPercentage: v,
             ),
             onChangeEnd: (_) => controller.estimateInstallment(),
+            onManualSubmit: (v) {
+              controller.updateParameters(downPaymentPercentage: v);
+              controller.estimateInstallment();
+            },
           ),
           const SizedBox(height: 10),
           _SliderRow(
             label: 'Annual Rate (TEA)',
-            valueLabel: '${state.annualEffectiveRate.toStringAsFixed(1)}%',
             value: state.annualEffectiveRate.clamp(5, 30),
+            rawValue: state.annualEffectiveRate,
+            suffix: '%',
+            decimals: 1,
             min: 5,
             max: 30,
             divisions: 50,
@@ -730,58 +795,43 @@ class _ConfigurationCard extends ConsumerWidget {
               annualEffectiveRate: v,
             ),
             onChangeEnd: (_) => controller.estimateInstallment(),
+            onManualSubmit: (v) {
+              controller.updateParameters(annualEffectiveRate: v);
+              controller.estimateInstallment();
+            },
           ),
           const SizedBox(height: 12),
-          const Text(
-            'Loan Term',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppColors.brandNavy,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [12, 24, 36, 48, 60, 72].map((months) {
-              final selected = state.loanTermMonths == months;
-              return GestureDetector(
-                onTap: () {
-                  controller.updateParameters(loanTermMonths: months);
+          Row(
+            children: [
+              const Text(
+                'Loan Term',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.brandNavy,
+                ),
+              ),
+              const Spacer(),
+              _InlineNumericPill(
+                value: state.loanTermMonths.toDouble(),
+                suffix: ' mos',
+                decimals: 0,
+                min: 6,
+                max: 120,
+                onSubmitted: (v) {
+                  controller.updateParameters(loanTermMonths: v.round());
                   controller.estimateInstallment();
                 },
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeOutCubic,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? AppColors.brandPrimary
-                        : AppColors.surface50,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: selected
-                          ? AppColors.brandPrimary
-                          : AppColors.surface200,
-                    ),
-                  ),
-                  child: Text(
-                    '${months}m',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                      color: selected
-                          ? AppColors.surface0
-                          : AppColors.brandNavy,
-                    ),
-                  ),
-                ),
-              );
-            }).toList(growable: false),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          _LoanTermSegmentedBar(
+            selectedMonths: state.loanTermMonths,
+            onSelect: (months) {
+              controller.updateParameters(loanTermMonths: months);
+              controller.estimateInstallment();
+            },
           ),
           const SizedBox(height: 14),
           InkWell(
@@ -823,13 +873,17 @@ class _ConfigurationCard extends ConsumerWidget {
                       children: [
                         _SliderRow(
                           label: 'Balloon Payment',
-                          valueLabel:
-                              '${state.balloonPaymentPercentage.toStringAsFixed(0)}%',
                           value: state.balloonPaymentPercentage.clamp(0, 40),
+                          rawValue: state.balloonPaymentPercentage,
+                          suffix: '%',
+                          decimals: 0,
                           min: 0,
                           max: 40,
                           divisions: 8,
                           onChanged: (v) => controller.updateParameters(
+                            balloonPaymentPercentage: v,
+                          ),
+                          onManualSubmit: (v) => controller.updateParameters(
                             balloonPaymentPercentage: v,
                           ),
                         ),
@@ -890,12 +944,16 @@ class _ConfigurationCard extends ConsumerWidget {
                           const SizedBox(height: 10),
                           _SliderRow(
                             label: 'Grace Months',
-                            valueLabel: '${state.gracePeriodMonths}m',
                             value: state.gracePeriodMonths.clamp(1, 6).toDouble(),
+                            suffix: 'm',
+                            decimals: 0,
                             min: 1,
                             max: 6,
                             divisions: 5,
                             onChanged: (v) => controller.updateParameters(
+                              gracePeriodMonths: v.round(),
+                            ),
+                            onManualSubmit: (v) => controller.updateParameters(
                               gracePeriodMonths: v.round(),
                             ),
                           ),
@@ -950,12 +1008,14 @@ class _SelectorTile extends StatelessWidget {
     required this.label,
     required this.value,
     required this.onTap,
+    this.leading,
   });
 
   final IconData icon;
   final String label;
   final String value;
   final VoidCallback onTap;
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -966,15 +1026,16 @@ class _SelectorTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(
           children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: AppColors.primary50,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, size: 19, color: AppColors.brandPrimary),
-            ),
+            leading ??
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary50,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(icon, size: 19, color: AppColors.brandPrimary),
+                ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -1011,26 +1072,281 @@ class _SelectorTile extends StatelessWidget {
   }
 }
 
+class _VehicleThumbnail extends StatelessWidget {
+  const _VehicleThumbnail({
+    required this.imageUrl,
+    this.width = 56,
+    this.height = 42,
+  });
+
+  final String? imageUrl;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasValidUrl = imageUrl != null && imageUrl!.startsWith('http');
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        width: width,
+        height: height,
+        color: AppColors.primary50,
+        child: hasValidUrl
+            ? Image.network(
+                imageUrl!,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stack) => const Icon(
+                  Icons.directions_car_filled_rounded,
+                  size: 20,
+                  color: AppColors.primary400,
+                ),
+              )
+            : const Icon(
+                Icons.directions_car_filled_rounded,
+                size: 20,
+                color: AppColors.primary400,
+              ),
+      ),
+    );
+  }
+}
+
+class _LoanTermSegmentedBar extends StatelessWidget {
+  const _LoanTermSegmentedBar({
+    required this.selectedMonths,
+    required this.onSelect,
+  });
+
+  final int selectedMonths;
+  final ValueChanged<int> onSelect;
+
+  static const _presets = [24, 36, 48, 60];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppColors.surface100,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.surface200),
+      ),
+      child: Row(
+        children: _presets.map((months) {
+          final selected = selectedMonths == months;
+          return Expanded(
+            child: GestureDetector(
+              onTap: () => onSelect(months),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: selected ? AppColors.surface0 : Colors.transparent,
+                  borderRadius: BorderRadius.circular(9),
+                  boxShadow: selected
+                      ? [
+                          BoxShadow(
+                            color: AppColors.brandNavy.withValues(alpha: 0.08),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2),
+                          ),
+                        ]
+                      : null,
+                ),
+                child: Text(
+                  '${months}m',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: selected
+                        ? AppColors.brandPrimary
+                        : AppColors.surface700,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }).toList(growable: false),
+      ),
+    );
+  }
+}
+
+class _InlineNumericPill extends StatefulWidget {
+  const _InlineNumericPill({
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.onSubmitted,
+    this.prefix = '',
+    this.suffix = '',
+    this.decimals = 0,
+  });
+
+  final double value;
+  final double min;
+  final double max;
+  final ValueChanged<double> onSubmitted;
+  final String prefix;
+  final String suffix;
+  final int decimals;
+
+  @override
+  State<_InlineNumericPill> createState() => _InlineNumericPillState();
+}
+
+class _InlineNumericPillState extends State<_InlineNumericPill> {
+  bool _editing = false;
+  late final TextEditingController _controller;
+  late final FocusNode _focusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController();
+    _focusNode = FocusNode()..addListener(_handleFocusChange);
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_handleFocusChange);
+    _focusNode.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _handleFocusChange() {
+    if (!_focusNode.hasFocus && _editing) {
+      _commit();
+    }
+  }
+
+  void _startEditing() {
+    _controller.text = widget.value.toStringAsFixed(widget.decimals);
+    _controller.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _controller.text.length,
+    );
+    setState(() => _editing = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focusNode.requestFocus();
+    });
+  }
+
+  void _commit() {
+    final parsed = double.tryParse(_controller.text.replaceAll(',', '.').trim());
+    setState(() => _editing = false);
+    if (parsed != null) {
+      final clamped = parsed.clamp(widget.min, widget.max).toDouble();
+      widget.onSubmitted(clamped);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_editing) {
+      return SizedBox(
+        width: 108,
+        height: 30,
+        child: TextField(
+          controller: _controller,
+          focusNode: _focusNode,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          textAlign: TextAlign.right,
+          style: const TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+            color: AppColors.brandPrimary,
+          ),
+          decoration: InputDecoration(
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 10,
+              vertical: 6,
+            ),
+            filled: true,
+            fillColor: AppColors.primary50,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: AppColors.brandPrimary),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: AppColors.brandPrimary),
+            ),
+          ),
+          onSubmitted: (_) => _commit(),
+        ),
+      );
+    }
+
+    final formatted = widget.decimals == 0 && widget.value >= 1000
+        ? NumberFormat.decimalPattern().format(widget.value.round())
+        : widget.value.toStringAsFixed(widget.decimals);
+
+    return GestureDetector(
+      onTap: _startEditing,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: AppColors.primary50,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: AppColors.primary100),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '${widget.prefix}$formatted${widget.suffix}',
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: AppColors.brandPrimary,
+              ),
+            ),
+            const SizedBox(width: 4),
+            const Icon(
+              Icons.edit_rounded,
+              size: 11,
+              color: AppColors.brandPrimary,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _SliderRow extends StatelessWidget {
   const _SliderRow({
     required this.label,
-    required this.valueLabel,
     required this.value,
     required this.min,
     required this.max,
     required this.divisions,
     required this.onChanged,
+    required this.onManualSubmit,
+    this.rawValue,
+    this.suffix = '',
+    this.decimals = 0,
     this.onChangeEnd,
   });
 
   final String label;
-  final String valueLabel;
   final double value;
+  final double? rawValue;
+  final String suffix;
+  final int decimals;
   final double min;
   final double max;
   final int divisions;
   final ValueChanged<double> onChanged;
   final ValueChanged<double>? onChangeEnd;
+  final ValueChanged<double> onManualSubmit;
 
   @override
   Widget build(BuildContext context) {
@@ -1048,20 +1364,13 @@ class _SliderRow extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-              decoration: BoxDecoration(
-                color: AppColors.primary50,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                valueLabel,
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.brandPrimary,
-                ),
-              ),
+            _InlineNumericPill(
+              value: rawValue ?? value,
+              suffix: suffix,
+              decimals: decimals,
+              min: min,
+              max: max,
+              onSubmitted: onManualSubmit,
             ),
           ],
         ),
