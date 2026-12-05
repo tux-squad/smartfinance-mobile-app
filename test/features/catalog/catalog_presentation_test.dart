@@ -148,15 +148,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Toyota Corolla (2025)'), findsOneWidget);
+      expect(find.text('Toyota Corolla'), findsOneWidget);
       expect(find.text('Verified'), findsOneWidget);
 
       await tester.scrollUntilVisible(
-        find.text('Mazda CX-5 (2024)'),
+        find.text('Mazda CX-5'),
         150,
         scrollable: find.byType(Scrollable).last,
       );
-      expect(find.text('Mazda CX-5 (2024)'), findsOneWidget);
+      expect(find.text('Mazda CX-5'), findsOneWidget);
 
       // Select both vehicles for comparison
       final toggle1 = find.byKey(const ValueKey('compare_toggle_v-1'));
@@ -177,11 +177,16 @@ void main() {
       expect(find.byKey(const ValueKey('open_compare_button')), findsOneWidget);
       expect(find.text('Compare (2)'), findsOneWidget);
 
-      // Filter by Toyota
+      // Filter by Toyota via minimalist filter sheet
+      await tester.tap(find.byKey(const ValueKey('catalog_filter_button')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Toyota'));
       await tester.pumpAndSettle();
-      expect(find.text('Toyota Corolla (2025)'), findsOneWidget);
-      expect(find.text('Mazda CX-5 (2024)'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('apply_filters_button')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Toyota Corolla'), findsOneWidget);
+      expect(find.text('Mazda CX-5'), findsNothing);
     });
   });
 }
