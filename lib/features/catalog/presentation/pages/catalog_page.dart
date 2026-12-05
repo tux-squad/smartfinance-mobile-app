@@ -358,7 +358,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
           isSelectedForComparison: isSelected,
           onTap: () => context.push('/catalog/${vehicle.id}'),
           onToggleCompare: () => _toggleCompare(vehicle.id),
-          onSimulate: () => context.go('/simulator'),
+          onSimulate: () => context.go('/simulator?vehicleId=${vehicle.id}'),
         );
       },
     );

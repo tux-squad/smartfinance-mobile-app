@@ -148,7 +148,7 @@ class _DetailBodyState extends State<_DetailBody> {
         SizedBox(
           height: 52,
           child: FilledButton.icon(
-            onPressed: () => context.go('/simulator'),
+            onPressed: () => context.go('/simulator?vehicleId=${vehicle.id}'),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.brandPrimary,
               foregroundColor: AppColors.surface0,

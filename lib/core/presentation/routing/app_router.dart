@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../features/catalog/presentation/pages/catalog_page.dart';
 import '../../../features/catalog/presentation/pages/vehicle_comparison_page.dart';
 import '../../../features/catalog/presentation/pages/vehicle_detail_page.dart';
+import '../../../features/financing/presentation/pages/simulator_page.dart';
 import '../../../features/iam/presentation/pages/forgot_password_page.dart';
 import '../../../features/iam/presentation/pages/register_onboarding_page.dart';
 import '../../../features/iam/presentation/pages/sign_in_page.dart';
@@ -76,11 +77,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/simulator',
-                builder: (context, state) => const _PlaceholderSection(
-                  title: 'Credit Simulator',
-                  subtitle:
-                      'Calculate TEA, TCEA, VAN, TIR, and SBS payment schedules.',
-                  icon: Icons.calculate_outlined,
+                builder: (context, state) => SimulatorPage(
+                  preselectedVehicleId:
+                      state.uri.queryParameters['vehicleId'],
                 ),
               ),
             ],
