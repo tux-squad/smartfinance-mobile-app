@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,9 +10,9 @@ import '../../../features/iam/presentation/pages/forgot_password_page.dart';
 import '../../../features/iam/presentation/pages/register_onboarding_page.dart';
 import '../../../features/iam/presentation/pages/sign_in_page.dart';
 import '../../../features/iam/presentation/providers/iam_providers.dart';
+import '../../../features/profiles/presentation/pages/profile_page.dart';
 import '../../../features/scoring/presentation/pages/scoring_page.dart';
 import '../widgets/buyer_shell_page.dart';
-import '../widgets/sf_page_header.dart';
 
 /// Declarative router configuration for the SmartFinance Drive buyer app.
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -106,12 +105,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/profile',
-                builder: (context, state) => const _PlaceholderSection(
-                  title: 'Buyer Profile',
-                  subtitle:
-                      'Manage your RENIEC-verified profile and preferences.',
-                  icon: Icons.person_outline,
-                ),
+                builder: (context, state) => const ProfilePage(),
               ),
             ],
           ),
@@ -120,52 +114,3 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
-
-class _PlaceholderSection extends StatelessWidget {
-  const _PlaceholderSection({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-  });
-
-  final String title;
-  final String subtitle;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Scaffold(
-      body: Column(
-        children: [
-          SfPageHeader(
-            badgeLabel: 'COMING SOON',
-            title: title,
-            subtitle: subtitle,
-          ),
-          Expanded(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, size: 56, color: theme.colorScheme.primary),
-                    const SizedBox(height: 16),
-                    Text(title, style: theme.textTheme.headlineSmall),
-                    const SizedBox(height: 8),
-                    Text(
-                      subtitle,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
