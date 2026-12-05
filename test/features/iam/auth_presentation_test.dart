@@ -222,7 +222,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('goto_register_button')));
+      final gotoRegister = find.byKey(const ValueKey('goto_register_button'));
+      await tester.ensureVisible(gotoRegister);
+      await tester.tap(gotoRegister);
       await tester.pumpAndSettle();
 
       // Step 1: Email

@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../providers/iam_providers.dart';
 import '../widgets/auth_animated_widgets.dart';
 
-/// Modern animated sign-in screen for SmartFinance Drive buyers.
+/// Clean light-first fintech sign-in screen with staggered motion.
 class SignInPage extends ConsumerStatefulWidget {
   const SignInPage({super.key});
 
@@ -22,16 +23,16 @@ class _SignInPageState extends ConsumerState<SignInPage>
 
   late final AnimationController _entranceController = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 900),
+    duration: const Duration(milliseconds: 850),
   )..forward();
 
-  late final Animation<double> _cardFade = CurvedAnimation(
+  late final Animation<double> _formFade = CurvedAnimation(
     parent: _entranceController,
     curve: const Interval(0.15, 0.75, curve: Curves.easeOut),
   );
 
-  late final Animation<Offset> _cardSlide = Tween<Offset>(
-    begin: const Offset(0, 0.08),
+  late final Animation<Offset> _formSlide = Tween<Offset>(
+    begin: const Offset(0, 0.06),
     end: Offset.zero,
   ).animate(
     CurvedAnimation(
@@ -74,23 +75,33 @@ class _SignInPageState extends ConsumerState<SignInPage>
         top: false,
         child: SingleChildScrollView(
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const AuthBrandHeader(
                 title: 'Welcome back',
                 subtitle:
-                    'Sign in to simulate vehicle loans, check your score, and track applications.',
+                    'Explore vehicles, run SBS loan simulations, and track your credit score.',
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
                 child: FadeTransition(
-                  opacity: _cardFade,
+                  opacity: _formFade,
                   child: SlideTransition(
-                    position: _cardSlide,
-                    child: ShakeOnError(
-                      shakeTrigger: _shakeCounter,
-                      child: Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(20),
+                    position: _formSlide,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _AuthModeToggle(
+                          onRegisterTap: () {
+                            ref
+                                .read(authControllerProvider.notifier)
+                                .resetOnboarding();
+                            context.push('/register');
+                          },
+                        ),
+                        const SizedBox(height: 24),
+                        ShakeOnError(
+                          shakeTrigger: _shakeCounter,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
@@ -98,18 +109,48 @@ class _SignInPageState extends ConsumerState<SignInPage>
                                 errorMessage: authState.errorMessage,
                                 infoMessage: authState.infoMessage,
                               ),
+                              Text(
+                                'Email',
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
                               TextField(
                                 key: const ValueKey('signin_email_field'),
                                 controller: _emailController,
                                 keyboardType: TextInputType.emailAddress,
                                 textInputAction: TextInputAction.next,
                                 decoration: const InputDecoration(
-                                  labelText: 'Email address',
                                   hintText: 'buyer@example.com',
                                   prefixIcon: Icon(Icons.mail_outline_rounded),
                                 ),
                               ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 18),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    'Password',
+                                    style: theme.textTheme.labelLarge?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  TextButton(
+                                    style: TextButton.styleFrom(
+                                      padding: EdgeInsets.zero,
+                                      minimumSize: const Size(0, 32),
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                    onPressed: () =>
+                                        context.push('/forgot-password'),
+                                    child: const Text('Forgot password?'),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
                               TextField(
                                 key: const ValueKey('signin_password_field'),
                                 controller: _passwordController,
@@ -117,7 +158,7 @@ class _SignInPageState extends ConsumerState<SignInPage>
                                 textInputAction: TextInputAction.done,
                                 onSubmitted: (_) => _submit(),
                                 decoration: InputDecoration(
-                                  labelText: 'Password',
+                                  hintText: 'Enter your password',
                                   prefixIcon:
                                       const Icon(Icons.lock_outline_rounded),
                                   suffixIcon: IconButton(
@@ -138,15 +179,7 @@ class _SignInPageState extends ConsumerState<SignInPage>
                                   ),
                                 ),
                               ),
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: TextButton(
-                                  onPressed: () =>
-                                      context.push('/forgot-password'),
-                                  child: const Text('Forgot password?'),
-                                ),
-                              ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: 24),
                               AnimatedSubmitButton(
                                 key: const ValueKey('signin_submit_button'),
                                 label: 'Sign In',
@@ -157,7 +190,7 @@ class _SignInPageState extends ConsumerState<SignInPage>
                             ],
                           ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
                 ),
@@ -165,15 +198,26 @@ class _SignInPageState extends ConsumerState<SignInPage>
               FadeTransition(
                 opacity: _footerFade,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
+                  child: Column(
                     children: [
-                      Text(
-                        'New to SmartFinance Drive?',
-                        style: theme.textTheme.bodyMedium,
+                      Row(
+                        children: [
+                          const Expanded(child: Divider()),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Text(
+                              'or',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: AppColors.surface700,
+                              ),
+                            ),
+                          ),
+                          const Expanded(child: Divider()),
+                        ],
                       ),
-                      TextButton(
+                      const SizedBox(height: 16),
+                      OutlinedButton.icon(
                         key: const ValueKey('goto_register_button'),
                         onPressed: () {
                           ref
@@ -181,7 +225,15 @@ class _SignInPageState extends ConsumerState<SignInPage>
                               .resetOnboarding();
                           context.push('/register');
                         },
-                        child: const Text('Create account'),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(double.infinity, 52),
+                          backgroundColor: AppColors.surface0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        icon: const Icon(Icons.person_add_alt_1_rounded),
+                        label: const Text('Create a Buyer Account'),
                       ),
                     ],
                   ),
@@ -190,6 +242,69 @@ class _SignInPageState extends ConsumerState<SignInPage>
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _AuthModeToggle extends StatelessWidget {
+  const _AuthModeToggle({required this.onRegisterTap});
+
+  final VoidCallback onRegisterTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppColors.surface100,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.surface200),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.surface0,
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.brandNavy.withValues(alpha: 0.06),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: const Text(
+                'Sign In',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.brandNavy,
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: GestureDetector(
+              onTap: onRegisterTap,
+              behavior: HitTestBehavior.opaque,
+              child: const Padding(
+                padding: EdgeInsets.symmetric(vertical: 10),
+                child: Text(
+                  'Create account',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.surface700,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
