@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/domain/result/result.dart';
+import '../../../../core/presentation/widgets/sf_page_header.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/vehicle.dart';
 import '../providers/catalog_providers.dart';
@@ -19,22 +20,29 @@ class VehicleComparisonPage extends ConsumerWidget {
         SmartFinanceColors.light;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Compare Vehicles'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              ref.read(catalogControllerProvider.notifier).clearComparison();
-              Navigator.of(context).pop();
-            },
-            child: const Text(
-              'Clear',
-              style: TextStyle(color: AppColors.surface0),
-            ),
+      body: Column(
+        children: [
+          SfPageHeader(
+            title: 'Compare Vehicles',
+            subtitle: 'Side-by-side price and specs comparison',
+            showBackButton: true,
+            actions: [
+              TextButton(
+                onPressed: () {
+                  ref
+                      .read(catalogControllerProvider.notifier)
+                      .clearComparison();
+                  Navigator.of(context).pop();
+                },
+                child: const Text(
+                  'Clear',
+                  style: TextStyle(color: AppColors.surface0),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-      body: switch (comparisonResult) {
+          Expanded(
+            child: switch (comparisonResult) {
         Err<VehicleComparison>(:final failure) => Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
@@ -120,6 +128,9 @@ class VehicleComparisonPage extends ConsumerWidget {
             ),
           ),
       },
+          ),
+        ],
+      ),
     );
   }
 }

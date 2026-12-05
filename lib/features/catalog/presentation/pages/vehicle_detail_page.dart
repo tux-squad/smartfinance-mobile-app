@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/presentation/widgets/sf_page_header.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../projections/domain/entities/depreciation_entities.dart';
 import '../../domain/entities/vehicle.dart';
@@ -21,8 +22,15 @@ class VehicleDetailPage extends ConsumerWidget {
         SmartFinanceColors.light;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Vehicle Details')),
-      body: asyncDetail.when(
+      body: Column(
+        children: [
+          const SfPageHeader(
+            title: 'Vehicle Details',
+            subtitle: 'Specifications & 3-year depreciation forecast',
+            showBackButton: true,
+          ),
+          Expanded(
+            child: asyncDetail.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => Center(
           child: Padding(
@@ -48,6 +56,9 @@ class VehicleDetailPage extends ConsumerWidget {
           depreciation: data.depreciation,
         ),
       ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -70,7 +81,7 @@ class _DetailBody extends StatelessWidget {
         : vehicle.imagePath;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: 32),
+      padding: const EdgeInsets.only(bottom: 108),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

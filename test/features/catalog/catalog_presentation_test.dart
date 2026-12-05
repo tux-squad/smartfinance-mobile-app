@@ -128,6 +128,11 @@ void main() {
     testWidgets('CatalogPage renders vehicles, filters by brand, and toggles compare', (
       WidgetTester tester,
     ) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -144,8 +149,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Toyota Corolla (2025)'), findsOneWidget);
-      expect(find.text('Mazda CX-5 (2024)'), findsOneWidget);
       expect(find.text('Verified'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Mazda CX-5 (2024)'),
+        150,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Mazda CX-5 (2024)'), findsOneWidget);
 
       // Select both vehicles for comparison
       final toggle1 = find.byKey(const ValueKey('compare_toggle_v-1'));
@@ -159,6 +170,7 @@ void main() {
         150,
         scrollable: find.byType(Scrollable).last,
       );
+      await tester.ensureVisible(toggle2);
       await tester.tap(toggle2);
       await tester.pumpAndSettle();
 
